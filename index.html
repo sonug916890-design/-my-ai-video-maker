@@ -149,3 +149,232 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>संपूर्ण AI इमेज और वीडियो स्टूडियो</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #07130f; color: #f4f7f5; padding: 14px; }
+    .card { max-width: 680px; margin: 0 auto 16px; background: #0e1f1a; border: 1px solid #d4af37; border-radius: 14px; padding: 16px; }
+    h1 { margin: 0 0 4px; color: #ffd700; font-size: 22px; text-align: center; }
+    .sub { margin: 0; color: #b7d1c7; font-size: 13px; text-align: center; }
+    h2 { margin: 0 0 10px; color: #ffd700; font-size: 18px; border-bottom: 1px solid #244a3e; padding-bottom: 6px; }
+    label { display: block; font-size: 13px; color: #cde3da; margin-bottom: 6px; }
+    input, textarea, select { width: 100%; padding: 11px; border-radius: 9px; border: 1px solid #2e5d4e; background: #07130f; color: #fff; font-size: 15px; margin-bottom: 10px; }
+    button { width: 100%; padding: 13px; border: none; border-radius: 9px; background: linear-gradient(135deg, #d4af37, #f5ce42); color: #07130f; font-weight: 700; font-size: 16px; cursor: pointer; }
+    button:disabled { opacity: 0.6; }
+    .preset-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .preset-btn { background: #164e3f; color: #ffd700; border: 1px solid #2e5d4e; padding: 9px; font-size: 13px; font-weight: 600; border-radius: 8px; }
+    .btn-sec { background: #164e3f; color: #ffd700; border: 1px solid #ffd700; margin-top: 8px; }
+    .status { margin-top: 10px; padding: 10px; border-radius: 8px; background: #07130f; border: 1px solid #2e5d4e; font-size: 14px; color: #a8e6cf; }
+    img, video { width: 100%; border-radius: 10px; margin-top: 12px; border: 2px solid #ffd700; display: none; background: #000; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎬 संपूर्ण AI इमेज और वीडियो स्टूडियो</h1>
+    <p class="sub">भगवान, भारतीय इतिहास, योद्धा, मनुष्य और कहानियों के 16:9 दृश्य व वीडियो बनाएँ</p>
+  </div>
+
+  <!-- भाग 1: AI इमेज जनरेटर -->
+  <div class="card">
+    <h2>भाग 1: AI से 16:9 HD इमेज बनाएँ (भगवान / इतिहास / मनुष्य)</h2>
+    <label>1-क्लिक तैयार विषय चुनें (या नीचे खुद लिखें):</label>
+    <div class="preset-row">
+      <button type="button" class="preset-btn" onclick="setPreset('Lord Krishna and Arjuna on golden chariot in Kurukshetra battlefield, divine golden aura, epic Indian mythology, 4k cinematic')">🙏 श्रीकृष्ण और अर्जुन (महाभारत)</button>
+      <button type="button" class="preset-btn" onclick="setPreset('Chhatrapati Shivaji Maharaj on royal horse with Maratha warriors and fort in background, epic Indian history, 4k realistic')">⚔️ छत्रपति शिवाजी महाराज (इतिहास)</button>
+      <button type="button" class="preset-btn" onclick="setPreset('Lord Shiva meditating on snowy Mount Kailash with glowing trishul and cosmic stars, divine 4k cinematic')">🔱 भगवान शिव (कैलाश पर्वत)</button>
+      <button type="button" class="preset-btn" onclick="setPreset('Ancient Indian village life with farmers, royal palace in distance, golden sunrise, realistic humans, 4k')">🏛️ प्राचीन भारत और जनजीवन</button>
+    </div>
+
+    <label for="aiPrompt">दृश्य का विवरण (अंग्रेजी में लिखें):</label>
+    <textarea id="aiPrompt" rows="3" placeholder="यहाँ किसी भी भगवान, इतिहास, योद्धा या इंसान का दृश्य लिखें...">Lord Krishna and Arjuna on golden chariot in Kurukshetra battlefield, divine golden aura, epic Indian mythology, 4k cinematic</textarea>
+
+    <button type="button" id="imgBtn" onclick="generateAIImage()">🖼️ AI से 16:9 HD इमेज बनाएँ</button>
+    <div id="imgStatus" class="status">स्थिति: तैयार है। ऊपर विषय चुनें और बटन दबाएँ।</div>
+    <img id="previewImg" alt="AI Generated Scene" />
+    <a id="dlImgLink" style="display:none; text-decoration:none;" download="ai-scene-16x9.jpg">
+      <button type="button" class="btn-sec">⬇️ यह इमेज फोन में सेव करें (Save Image)</button>
+    </a>
+  </div>
+
+  <!-- भाग 2: असली वीडियो मेकर (गैलरी की फोटो से) -->
+  <div class="card">
+    <h2>भाग 2: सेव की हुई इमेज से असली 16:9 वीडियो बनाएँ</h2>
+    <label for="galleryFiles">ऊपर सेव की गई 1 या एक साथ कई (2–5) फोटो चुनें:</label>
+    <input type="file" id="galleryFiles" accept="image/*" multiple />
+
+    <label for="secPerSlide">हर फोटो कितने सेकंड चलेगी:</label>
+    <select id="secPerSlide">
+      <option value="4">4 सेकंड प्रति फोटो</option>
+      <option value="6" selected>6 सेकंड प्रति फोटो</option>
+      <option value="8">8 सेकंड प्रति फोटो</option>
+    </select>
+
+    <button type="button" id="vidBtn" onclick="createRealVideo()">🎥 सभी फोटो जोड़कर असली वीडियो बनाएँ</button>
+    <div id="vidStatus" class="status">स्थिति: पहले भाग 1 से इमेज सेव करें, फिर यहाँ चुनकर वीडियो बनाएँ।</div>
+    <canvas id="vidCanvas" width="1280" height="720" style="display:none;"></canvas>
+    <video id="finalVideo" controls playsinline></video>
+    <button type="button" id="dlVidBtn" class="btn-sec" style="display:none;" onclick="downloadRealVideo()">⬇️ तैयार वीडियो फोन में डाउनलोड करें</button>
+  </div>
+
+  <script>
+    let generatedVideoUrl = "";
+
+    function setPreset(text) {
+      document.getElementById("aiPrompt").value = text;
+    }
+
+    function generateAIImage() {
+      const prompt = document.getElementById("aiPrompt").value.trim();
+      const status = document.getElementById("imgStatus");
+      const img = document.getElementById("previewImg");
+      const dlLink = document.getElementById("dlImgLink");
+      const btn = document.getElementById("imgBtn");
+
+      if (!prompt) {
+        status.style.color = "#ff8a80";
+        status.innerText = "⚠️ कृपया ऊपर बॉक्स में कोई दृश्य लिखें।";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "⏳ AI इमेज बन रही है (10-15 सेकंड रुकें)...";
+      status.style.color = "#a8e6cf";
+      status.innerText = "AI इंजन से 16:9 HD इमेज मँगवाई जा रही है...";
+      img.style.display = "none";
+      dlLink.style.display = "none";
+
+      const seed = Math.floor(Math.random() * 999999);
+      const imageUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=1280&height=720&nologo=true&seed=" + seed;
+
+      img.onload = function () {
+        img.style.display = "block";
+        dlLink.href = imageUrl;
+        dlLink.style.display = "block";
+        status.innerText = "✅ इमेज तैयार है! नीचे 'Save Image' दबाएँ (या इमेज पर दबाकर रखकर Download करें), फिर भाग 2 से वीडियो बनाएँ।";
+        btn.disabled = false;
+        btn.innerText = "🖼️ AI से 16:9 HD इमेज बनाएँ";
+      };
+
+      img.onerror = function () {
+        status.style.color = "#ff8a80";
+        status.innerText = "❌ सर्वर व्यस्त है, कृपया 5 सेकंड बाद दोबारा बटन दबाएँ।";
+        btn.disabled = false;
+        btn.innerText = "🖼️ AI से 16:9 HD इमेज बनाएँ";
+      };
+
+      img.src = imageUrl;
+    }
+
+    function loadLocalFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error("फोटो पढ़ी नहीं जा सकी।"));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error("फाइल त्रुटि।"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function createRealVideo() {
+      const files = document.getElementById("galleryFiles").files;
+      const status = document.getElementById("vidStatus");
+      const btn = document.getElementById("vidBtn");
+      const vid = document.getElementById("finalVideo");
+      const dlBtn = document.getElementById("dlVidBtn");
+      const secPerImg = parseInt(document.getElementById("secPerSlide").value, 10);
+
+      if (!files || files.length === 0) {
+        status.style.color = "#ff8a80";
+        status.innerText = "⚠️ कृपया पहले अपनी गैलरी से कम से कम 1 या अधिक फोटो चुनें।";
+        return;
+      }
+
+      btn.disabled = true;
+      vid.style.display = "none";
+      dlBtn.style.display = "none";
+      status.style.color = "#a8e6cf";
+      status.innerText = "फोटो लोड हो रही हैं...";
+
+      try {
+        const images = [];
+        for (let i = 0; i < files.length; i++) {
+          images.push(await loadLocalFile(files[i]));
+        }
+
+        const canvas = document.getElementById("vidCanvas");
+        const ctx = canvas.getContext("2d");
+        const fps = 25;
+        const framesPerImg = secPerImg * fps;
+        const totalFrames = images.length * framesPerImg;
+
+        const stream = canvas.captureStream(fps);
+        const recorder = new MediaRecorder(stream);
+        const chunks = [];
+
+        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+          if (generatedVideoUrl) URL.revokeObjectURL(generatedVideoUrl);
+          generatedVideoUrl = URL.createObjectURL(blob);
+          vid.src = generatedVideoUrl;
+          vid.style.display = "block";
+          dlBtn.style.display = "block";
+          status.innerText = "🎉 आपका असली 16:9 वीडियो तैयार है! नीचे चलाकर देखें या डाउनलोड करें।";
+          btn.disabled = false;
+          btn.innerText = "🎥 सभी फोटो जोड़कर असली वीडियो बनाएँ";
+        };
+
+        recorder.start();
+        let currentFrame = 0;
+
+        const interval = setInterval(() => {
+          if (currentFrame >= totalFrames) {
+            clearInterval(interval);
+            recorder.stop();
+            return;
+          }
+          const imgIndex = Math.floor(currentFrame / framesPerImg);
+          const localFrame = currentFrame % framesPerImg;
+          const progress = localFrame / framesPerImg;
+          const scale = 1 + progress * 0.12;
+
+          const activeImg = images[imgIndex];
+          const w = 1280 * scale;
+          const h = 720 * scale;
+          ctx.clearRect(0, 0, 1280, 720);
+          ctx.drawImage(activeImg, (1280 - w) / 2, (720 - h) / 2, w, h);
+
+          currentFrame++;
+          if (currentFrame % fps === 0) {
+            status.innerText = `🎬 वीडियो बन रहा है: ${Math.round((currentFrame / totalFrames) * 100)}% पूरा...`;
+          }
+        }, 1000 / fps);
+      } catch (err) {
+        status.style.color = "#ff8a80";
+        status.innerText = "❌ त्रुटि: " + err.message;
+        btn.disabled = false;
+        btn.innerText = "🎥 सभी फोटो जोड़कर असली वीडियो बनाएँ";
+      }
+    }
+
+    function downloadRealVideo() {
+      if (!generatedVideoUrl) return;
+      const a = document.createElement("a");
+      a.href = generatedVideoUrl;
+      a.download = "story-video-16x9-" + Date.now() + ".webm";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  </script>
+</body>
+</html>
