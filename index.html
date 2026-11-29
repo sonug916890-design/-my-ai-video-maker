@@ -3,641 +3,294 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouTube Viral AI Video Studio</title>
+  <title>AI Video Maker Pro - Sonu Gupta</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #06100d; color: #f4f7f5; padding: 14px; }
-    .card { max-width: 720px; margin: 0 auto 16px; background: #0d1d18; border: 1px solid #d4af37; border-radius: 14px; padding: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
-    h1 { margin: 0 0 4px; color: #ffd700; font-size: 22px; text-align: center; }
-    .sub { margin: 0; color: #b7d1c7; font-size: 13px; text-align: center; }
-    h2 { margin: 0 0 12px; color: #ffd700; font-size: 18px; border-bottom: 1px solid #244a3e; padding-bottom: 6px; }
-    label { display: block; font-size: 13px; color: #cde3da; margin-bottom: 5px; font-weight: 600; }
-    input, textarea, select { width: 100%; padding: 11px; border-radius: 9px; border: 1px solid #2e5d4e; background: #06100d; color: #fff; font-size: 15px; margin-bottom: 11px; }
-    button { width: 100%; padding: 13px; border: none; border-radius: 9px; background: linear-gradient(135deg, #d4af37, #f5ce42); color: #06100d; font-weight: 800; font-size: 16px; cursor: pointer; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .preset-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .preset-btn { background: #164e3f; color: #ffd700; border: 1px solid #2e5d4e; padding: 9px; font-size: 13px; font-weight: 600; border-radius: 8px; }
-    .btn-sec { background: #164e3f; color: #ffd700; border: 1px solid #ffd700; margin-top: 8px; }
-    .status { margin-top: 10px; padding: 10px; border-radius: 8px; background: #06100d; border: 1px solid #2e5d4e; font-size: 14px; color: #a8e6cf; line-height: 1.4; }
-    img, video { width: 100%; border-radius: 10px; margin-top: 12px; border: 2px solid #ffd700; display: none; background: #000; }
-    .badge { display: inline-block; background: #ffd700; color: #06100d; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-bottom: 6px; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0; padding: 16px;
+      background: linear-gradient(135deg, #0b0f19 0%, #1a103c 100%);
+      color: #ffffff; min-height: 100vh;
+    }
+    .container {
+      max-width: 720px; margin: 0 auto;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px; padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    h1 {
+      text-align: center; font-size: 1.6rem; margin-top: 0;
+      background: linear-gradient(90deg, #00f2fe, #f9d423);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .subtitle { text-align: center; color: #b8c1ec; font-size: 0.9rem; margin-bottom: 20px; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; color: #ffd166; font-size: 0.95rem; }
+    input, select, textarea {
+      width: 100%; padding: 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #12182b; color: #fff; font-size: 0.95rem;
+    }
+    textarea { resize: vertical; min-height: 85px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 140px; }
+    button {
+      width: 100%; padding: 14px; margin-top: 16px;
+      border: none; border-radius: 10px; font-size: 1rem; font-weight: bold;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #ff512f, #f09819);
+      color: #fff; box-shadow: 0 4px 15px rgba(240, 152, 25, 0.4);
+    }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-download {
+      background: linear-gradient(90deg, #00b09b, #96c93d);
+      color: #0b0f19; display: none;
+    }
+    .status {
+      margin-top: 14px; padding: 12px; border-radius: 8px;
+      background: rgba(0, 242, 254, 0.1); border-left: 4px solid #00f2fe;
+      font-size: 0.9rem; display: none;
+    }
+    .preview-box {
+      margin-top: 18px; text-align: center;
+      background: #070a12; padding: 12px; border-radius: 12px;
+      border: 1px dashed rgba(255,255,255,0.2);
+    }
+    canvas, video { max-width: 100%; border-radius: 10px; display: none; margin: 0 auto; }
+    .tip { font-size: 0.8rem; color: #94a3b8; margin-top: 6px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div style="text-align:center;"><span class="badge">PRO VIRAL EDITION</span></div>
-    <h1>🎬 YouTube Viral AI Video Studio</h1>
-    <p class="sub">वायरल हुक टाइटल + चमकते हिंदी सबटाइटल्स + सिनेमैटिक मोशन (16:9 HD)</p>
-  </div>
+  <div class="container">
+    <h1>🎬 AI Video Maker Pro</h1>
+    <p class="subtitle">Multi-Model Image + Motion Video & Hindi Subtitle Engine</p>
 
-  <!-- भाग 1: कंसिस्टेंट AI इमेज जनरेटर + स्मार्ट टाइमर -->
-  <div class="card">
-    <h2>भाग 1: 16:9 वायरल सीन इमेज बनाएँ (46s स्मार्ट टाइमर के साथ)</h2>
-    <label>तैयार वायरल थीम चुनें:</label>
-    <div class="preset-row">
-      <button type="button" class="preset-btn" onclick="setTheme('Lord Krishna and Arjuna on golden chariot in Kurukshetra battlefield, glowing divine aura')">🙏 महाभारत रहस्य</button>
-      <button type="button" class="preset-btn" onclick="setTheme('Chhatrapati Shivaji Maharaj leading Maratha warriors on horse near ancient fort at sunrise')">⚔️ वीर मराठा इतिहास</button>
-      <button type="button" class="preset-btn" onclick="setTheme('Mysterious ancient Indian haunted temple at midnight in dense fog with glowing blue lantern')">👻 रहस्य और सस्पेंस</button>
-      <button type="button" class="preset-btn" onclick="setTheme('Lord Shiva meditating on snowy Mount Kailash with cosmic galaxies and glowing trishul')">🔱 शिव शक्ति कथा</button>
+    <label for="hfToken">1. Hugging Face Access Token (hf_...)</label>
+    <input type="password" id="hfToken" placeholder="अपना hf_xxxxxxxx टोकन यहाँ पेस्ट करें" />
+    <div class="tip">आपका टोकन केवल आपके ब्राउज़र में सुरक्षित रहता है।</div>
+
+    <div class="row">
+      <div class="col">
+        <label for="modelSelect">2. AI मॉडल चुनें (Model Switcher)</label>
+        <select id="modelSelect">
+          <option value="stabilityai/stable-diffusion-xl-base-1.0">SDXL 1.0 (सबसे स्थिर और तेज़)</option>
+          <option value="black-forest-labs/FLUX.1-dev">FLUX.1 Dev (हाई क्वालिटी)</option>
+          <option value="runwayml/stable-diffusion-v1-5">Stable Diffusion v1.5 (बैकअप)</option>
+        </select>
+      </div>
+      <div class="col">
+        <label for="aspectRatio">3. वीडियो साइज (Format)</label>
+        <select id="aspectRatio">
+          <option value="16:9">YouTube (16:9 Landscape)</option>
+          <option value="9:16">Reels / Shorts (9:16 Portrait)</option>
+          <option value="1:1">Pocket FM / Post (1:1 Square)</option>
+        </select>
+      </div>
     </div>
 
-    <label for="aiPrompt">दृश्य लिखें (अंग्रेजी में):</label>
-    <textarea id="aiPrompt" rows="2" placeholder="दृश्य लिखें...">Lord Krishna and Arjuna on golden chariot in Kurukshetra battlefield, glowing divine aura</textarea>
+    <label for="promptInput">4. विज़ुअल प्रॉम्प्ट (अंग्रेजी में लिखें)</label>
+    <textarea id="promptInput" placeholder="Example: Cinematic Indian mythological warrior standing on a golden chariot in space, glowing aura, 8k ultra detailed"></textarea>
 
-    <label for="styleLock">विज़ुअल स्टाइल लॉक (सभी सीन एक जैसे दिखने के लिए):</label>
-    <select id="styleLock">
-      <option value=", ultra realistic 3D cinematic movie style, dramatic lighting, rich colors, 8k">🎬 3D सिनेमैटिक मूवी स्टाइल (सबसे वायरल)</option>
-      <option value=", epic Indian mythological digital painting, golden glow, hyper detailed, 8k">🎨 पौराणिक गोल्डन पेंटिंग स्टाइल</option>
-      <option value=", dark moody thriller photography, volumetric fog, sharp focus, 8k">🌑 डार्क सस्पेंस थ्रिलर स्टाइल</option>
-    </select>
+    <label for="subtitleInput">5. वीडियो पर दिखने वाली हिंदी लाइन / वॉइस (वैकल्पिक)</label>
+    <input type="text" id="subtitleInput" placeholder="उदाहरण: सनातन कालचक्र का महासंग्राम प्रारंभ हो चुका है..." />
 
-    <button type="button" id="imgBtn" onclick="generateViralImage()">🖼️ 16:9 वायरल सीन इमेज बनाएँ</button>
-    <div id="imgStatus" class="status">स्थिति: तैयार है। हर इमेज के बाद 46 सेकंड का टाइमर अपने आप चलेगा ताकि एरर न आए।</div>
-    <img id="previewImg" alt="AI Viral Scene" />
-    <a id="dlImgLink" style="display:none; text-decoration:none;" download="viral-scene-16x9.jpg">
-      <button type="button" class="btn-sec">⬇️ यह इमेज फोन में सेव करें (Save Image)</button>
-    </a>
-  </div>
+    <div class="row">
+      <div class="col">
+        <label for="durationSelect">6. वीडियो की लंबाई</label>
+        <select id="durationSelect">
+          <option value="5">5 सेकंड</option>
+          <option value="8">8 सेकंड</option>
+          <option value="10">10 सेकंड</option>
+        </select>
+      </div>
+      <div class="col">
+        <label for="motionSelect">7. कैमरा मोशन इफेक्ट</label>
+        <select id="motionSelect">
+          <option value="zoomIn">Smooth Zoom In (धीरे पास आना)</option>
+          <option value="zoomOut">Smooth Zoom Out (दूर जाना)</option>
+          <option value="panRight">Cinematic Pan (बाएं से दाएं)</option>
+        </select>
+      </div>
+    </div>
 
-  <!-- भाग 2: वायरल हुक + हिंदी सबटाइटल वीडियो मेकर -->
-  <div class="card">
-    <h2>भाग 2: वायरल हुक और हिंदी सबटाइटल वाला असली वीडियो बनाएँ</h2>
-    
-    <label for="hookTitle">1. टॉप वायरल हुक टाइटल (पूरे वीडियो में ऊपर दिखेगा):</label>
-    <input type="text" id="hookTitle" value="महाभारत का वह गुप्त रहस्य जो बहुत कम लोग जानते हैं!" placeholder="जैसे: क्या आप जानते हैं इस मंदिर का रहस्य?" />
+    <button id="generateBtn" class="btn-primary" onclick="startGeneration()">✨ AI वीडियो तैयार करें</button>
 
-    <label for="galleryFiles">2. गैलरी से अपनी सेव की हुई इमेज चुनें (1 से 6 फोटो एक साथ):</label>
-    <input type="file" id="galleryFiles" accept="image/*" multiple />
+    <div id="statusBox" class="status"></div>
 
-    <label for="captionsInput">3. हर फोटो के लिए हिंदी सबटाइटल (हर लाइन = एक फोटो का सबटाइटल):</label>
-    <textarea id="captionsInput" rows="4" placeholder="पहली फोटो का हिंदी वाक्य&#10;दूसरी फोटो का हिंदी वाक्य&#10;तीसरी फोटो का हिंदी वाक्य">कुरुक्षेत्र की रणभूमि में जब अर्जुन का धनुष काँपने लगा...
-तब भगवान श्रीकृष्ण ने उन्हें जीवन का सबसे बड़ा सत्य बताया।
-कर्म ही सबसे बड़ा धर्म है, फल की चिंता कभी मत करो!</textarea>
-
-    <label for="secPerSlide">4. हर सीन की गति (Duration):</label>
-    <select id="secPerSlide">
-      <option value="4">4 सेकंड प्रति सीन (तेज़ वायरल पेस)</option>
-      <option value="6" selected>6 सेकंड प्रति सीन (स्टोरी मोड)</option>
-      <option value="8">8 सेकंड प्रति सीन (डिटेल मोड)</option>
-    </select>
-
-    <button type="button" id="vidBtn" onclick="buildViralVideo()">🔥 वायरल YouTube वीडियो बनाएँ (Hook + Subtitles)</button>
-    <div id="vidStatus" class="status">स्थिति: फोटो चुनें, ऊपर हुक और सबटाइटल लिखें और बटन दबाएँ।</div>
-    <canvas id="vidCanvas" width="1280" height="720" style="display:none;"></canvas>
-    <video id="finalVideo" controls playsinline></video>
-    <button type="button" id="dlVidBtn" class="btn-sec" style="display:none;" onclick="downloadViralVideo()">⬇️ वायरल वीडियो फोन में डाउनलोड करें</button>
+    <div class="preview-box">
+      <canvas id="renderCanvas"></canvas>
+      <video id="outputVideo" controls playsinline></video>
+      <a id="downloadLink" download="ai-video-pro.webm">
+        <button class="btn-download" id="downloadBtn">⬇️ वीडियो डाउनलोड करें (.webm)</button>
+      </a>
+    </div>
   </div>
 
   <script>
-    let generatedVideoUrl = "";
-    let cooldownTimer = null;
+    // पहले से सेव किया गया टोकन लोड करें
+    window.onload = () => {
+      const savedToken = localStorage.getItem("hf_saved_token");
+      if (savedToken) document.getElementById("hfToken").value = savedToken;
+    };
 
-    function setTheme(text) {
-      document.getElementById("aiPrompt").value = text;
+    function showStatus(msg, isError = false) {
+      const box = document.getElementById("statusBox");
+      box.style.display = "block";
+      box.style.borderLeftColor = isError ? "#ff4d4d" : "#00f2fe";
+      box.style.background = isError ? "rgba(255,77,77,0.15)" : "rgba(0,242,254,0.1)";
+      box.innerHTML = msg;
     }
 
-    function startCooldown(seconds) {
-      const btn = document.getElementById("imgBtn");
-      let left = seconds;
-      btn.disabled = true;
-      if (cooldownTimer) clearInterval(cooldownTimer);
-      cooldownTimer = setInterval(() => {
-        if (left <= 0) {
-          clearInterval(cooldownTimer);
-          btn.disabled = false;
-          btn.innerText = "🖼️ 16:9 वायरल सीन इमेज बनाएँ";
-          return;
-        }
-        btn.innerText = `⏳ अगली मुफ़्त इमेज के लिए ${left} सेकंड रुकें...`;
-        left--;
-      }, 1000);
-    }
+    async function startGeneration() {
+      const token = document.getElementById("hfToken").value.trim();
+      const model = document.getElementById("modelSelect").value;
+      const prompt = document.getElementById("promptInput").value.trim();
+      const subtitle = document.getElementById("subtitleInput").value.trim();
+      const ratio = document.getElementById("aspectRatio").value;
+      const duration = parseInt(document.getElementById("durationSelect").value);
+      const motion = document.getElementById("motionSelect").value;
 
-    function generateViralImage() {
-      const rawPrompt = document.getElementById("aiPrompt").value.trim();
-      const style = document.getElementById("styleLock").value;
-      const status = document.getElementById("imgStatus");
-      const img = document.getElementById("previewImg");
-      const dlLink = document.getElementById("dlImgLink");
-      const btn = document.getElementById("imgBtn");
-
-      if (!rawPrompt) {
-        status.style.color = "#ff8a80";
-        status.innerText = "⚠️ कृपया ऊपर बॉक्स में कोई दृश्य लिखें।";
+      if (!token || !token.startsWith("hf_")) {
+        showStatus("⚠️ कृपया अपना सही Hugging Face Token (hf_...) दर्ज करें।", true);
+        return;
+      }
+      if (!prompt) {
+        showStatus("⚠️ कृपया वीडियो दृश्य के लिए अंग्रेजी में प्रॉम्प्ट लिखें।", true);
         return;
       }
 
-      const fullPrompt = rawPrompt + style;
+      localStorage.setItem("hf_saved_token", token);
+      const btn = document.getElementById("generateBtn");
       btn.disabled = true;
-      btn.innerText = "⏳ AI वायरल सीन तैयार कर रहा है...";
-      status.style.color = "#a8e6cf";
-      status.innerText = "16:9 HD इमेज बन रही है (10–15 सेकंड रुकें)...";
-      img.style.display = "none";
-      dlLink.style.display = "none";
+      document.getElementById("outputVideo").style.display = "none";
+      document.getElementById("downloadBtn").style.display = "none";
 
-      const seed = Math.floor(Math.random() * 999999);
-      const imageUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(fullPrompt) + "?width=1280&height=720&nologo=true&seed=" + seed;
-
-      img.onload = function () {
-        img.style.display = "block";
-        dlLink.href = imageUrl;
-        dlLink.style.display = "block";
-        status.innerText = "✅ सीन तैयार है! नीचे 'Save Image' दबाकर फोन में सेव करें।";
-        startCooldown(46);
-      };
-
-      img.onerror = function () {
-        status.style.color = "#ff8a80";
-        status.innerText = "❌ सर्वर व्यस्त है, कृपया टाइमर पूरा होने पर दोबारा दबाएँ।";
-        startCooldown(15);
-      };
-
-      img.src = imageUrl;
-    }
-
-    function loadLocalFile(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => reject(new Error("फोटो पढ़ी नहीं जा सकी।"));
-          img.src = e.target.result;
-        };
-        reader.onerror = () => reject(new Error("फाइल त्रुटि।"));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function drawRoundedBox(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
-
-    function drawWrappedSubtitle(ctx, text, canvasWidth, canvasHeight) {
-      if (!text) return;
-      ctx.font = "bold 34px system-ui, sans-serif";
-      const maxWidth = canvasWidth - 140;
-      const words = text.split(" ");
-      const lines = [];
-      let currentLine = "";
-
-      for (let i = 0; i < words.length; i++) {
-        const testLine = currentLine ? currentLine + " " + words[i] : words[i];
-        if (ctx.measureText(testLine).width > maxWidth && currentLine) {
-          lines.push(currentLine);
-          currentLine = words[i];
-        } else {
-          currentLine = testLine;
-        }
-      }
-      if (currentLine) lines.push(currentLine);
-
-      const lineHeight = 44;
-      const boxHeight = lines.length * lineHeight + 28;
-      const boxY = canvasHeight - boxHeight - 32;
-
-      ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
-      drawRoundedBox(ctx, 50, boxY, canvasWidth - 100, boxHeight, 16);
-      ctx.fill();
-
-      ctx.strokeStyle = "#ffd700";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      lines.forEach((line, idx) => {
-        ctx.fillText(line, canvasWidth / 2, boxY + 22 + idx * lineHeight + lineHeight / 2 - 8);
-      });
-    }
-
-    function drawTopHookBanner(ctx, hookText, canvasWidth) {
-      if (!hookText) return;
-      ctx.fillStyle = "rgba(10, 25, 20, 0.88)";
-      ctx.fillRect(0, 0, canvasWidth, 68);
-
-      ctx.fillStyle = "#ffd700";
-      ctx.fillRect(0, 64, canvasWidth, 4);
-
-      ctx.font = "bold 30px system-ui, sans-serif";
-      ctx.fillStyle = "#ffd700";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("🔥 " + hookText, canvasWidth / 2, 34);
-    }
-
-    async function buildViralVideo() {
-      const files = document.getElementById("galleryFiles").files;
-      const hookText = document.getElementById("hookTitle").value.trim();
-      const rawCaptions = document.getElementById("captionsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
-      const status = document.getElementById("vidStatus");
-      const btn = document.getElementById("vidBtn");
-      const vid = document.getElementById("finalVideo");
-      const dlBtn = document.getElementById("dlVidBtn");
-      const secPerImg = parseInt(document.getElementById("secPerSlide").value, 10);
-
-      if (!files || files.length === 0) {
-        status.style.color = "#ff8a80";
-        status.innerText = "⚠️ कृपया पहले अपनी गैलरी से फोटो चुनें।";
-        return;
-      }
-
-      btn.disabled = true;
-      vid.style.display = "none";
-      dlBtn.style.display = "none";
-      status.style.color = "#a8e6cf";
-      status.innerText = "वायरल वीडियो तैयार हो रहा है...";
+      let width = 960, height = 540;
+      if (ratio === "9:16") { width = 540; height = 960; }
+      else if (ratio === "1:1") { width = 720; height = 720; }
 
       try {
-        const images = [];
-        for (let i = 0; i < files.length; i++) {
-          images.push(await loadLocalFile(files[i]));
+        showStatus("⏳ AI सर्वर से हाई-क्वालिटी सीन तैयार किया जा रहा है (10-20 सेकंड लग सकते हैं)...");
+
+        const response = await fetch(`https://router.huggingface.co/hf-inference/models/${model}`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            inputs: prompt,
+            parameters: { width: width, height: height }
+          })
+        });
+
+        if (!response.ok) {
+          const errText = await response.text();
+          throw new Error(`सर्वर त्रुटि (${response.status}): कृपया ऊपर 'AI मॉडल चुनें' से दूसरा मॉडल बदलकर पुनः प्रयास करें। विवरण: ${errText.slice(0, 120)}`);
         }
 
-        const canvas = document.getElementById("vidCanvas");
-        const ctx = canvas.getContext("2d");
-        const fps = 25;
-        const framesPerImg = secPerImg * fps;
-        const totalFrames = images.length * framesPerImg;
+        const blob = await response.blob();
+        const imgUrl = URL.createObjectURL(blob);
+        const img = new Image();
+        img.src = imgUrl;
+        await new Promise((res) => (img.onload = res));
 
+        showStatus("🎬 सीन तैयार है! अब इसमें मोशन इफेक्ट और सबटाइटल्स रेंडर हो रहे हैं...");
+
+        // हिंदी वॉइस बोलने का प्रयास (यदि सबटाइटल लिखा है)
+        if (subtitle && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(subtitle);
+          utter.lang = "hi-IN";
+          utter.rate = 0.95;
+          window.speechSynthesis.speak(utter);
+        }
+
+        await renderMotionVideo(img, width, height, duration, motion, subtitle);
+
+        showStatus("✅ आपका AI वीडियो सफलतापूर्वक तैयार हो गया है! नीचे देखें और डाउनलोड करें।");
+      } catch (err) {
+        showStatus(`❌ ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderMotionVideo(img, width, height, durationSec, motion, subtitle) {
+      return new Promise((resolve) => {
+        const canvas = document.getElementById("renderCanvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.style.display = "block";
+        const ctx = canvas.getContext("2d");
+
+        const fps = 30;
+        const totalFrames = durationSec * fps;
         const stream = canvas.captureStream(fps);
-        const recorder = new MediaRecorder(stream);
+        const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
         const chunks = [];
 
-        recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
         recorder.onstop = () => {
-          const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
-          if (generatedVideoUrl) URL.revokeObjectURL(generatedVideoUrl);
-          generatedVideoUrl = URL.createObjectURL(blob);
-          vid.src = generatedVideoUrl;
-          vid.style.display = "block";
-          dlBtn.style.display = "block";
-          status.innerText = "🎉 वायरल YouTube वीडियो (Hook + Subtitles के साथ) तैयार है!";
-          btn.disabled = false;
-          btn.innerText = "🔥 वायरल YouTube वीडियो बनाएँ (Hook + Subtitles)";
+          const videoBlob = new Blob(chunks, { type: "video/webm" });
+          const videoUrl = URL.createObjectURL(videoBlob);
+          const videoEl = document.getElementById("outputVideo");
+          videoEl.src = videoUrl;
+          videoEl.style.display = "block";
+          canvas.style.display = "none";
+
+          const dlLink = document.getElementById("downloadLink");
+          dlLink.href = videoUrl;
+          document.getElementById("downloadBtn").style.display = "block";
+          resolve();
         };
 
         recorder.start();
-        let currentFrame = 0;
+        let frame = 0;
 
         const interval = setInterval(() => {
-          if (currentFrame >= totalFrames) {
+          const progress = frame / totalFrames;
+          ctx.clearRect(0, 0, width, height);
+
+          let scale = 1.0, offsetX = 0, offsetY = 0;
+          if (motion === "zoomIn") {
+            scale = 1.0 + progress * 0.18;
+          } else if (motion === "zoomOut") {
+            scale = 1.18 - progress * 0.18;
+          } else if (motion === "panRight") {
+            scale = 1.15;
+            offsetX = -progress * (width * 0.12);
+          }
+
+          const drawW = width * scale;
+          const drawH = height * scale;
+          const drawX = (width - drawW) / 2 + offsetX;
+          const drawY = (height - drawH) / 2 + offsetY;
+
+          ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+          // नीचे हिंदी सबटाइटल पट्टी बनाएं
+          if (subtitle) {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+            const barHeight = Math.max(55, height * 0.12);
+            ctx.fillRect(0, height - barHeight - 15, width, barHeight);
+
+            ctx.fillStyle = "#ffd166";
+            ctx.font = `bold ${Math.max(18, Math.floor(width * 0.032))}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(subtitle, width / 2, height - barHeight / 2 - 15, width - 30);
+          }
+
+          frame++;
+          if (frame > totalFrames) {
             clearInterval(interval);
             recorder.stop();
-            return;
-          }
-          const imgIndex = Math.floor(currentFrame / framesPerImg);
-          const localFrame = currentFrame % framesPerImg;
-          const progress = localFrame / framesPerImg;
-
-          // Alternate Zoom-In and Zoom-Out for viral dynamic motion
-          const scale = (imgIndex % 2 === 0) ? (1 + progress * 0.14) : (1.14 - progress * 0.14);
-          const activeImg = images[imgIndex];
-          const w = 1280 * scale;
-          const h = 720 * scale;
-
-          ctx.clearRect(0, 0, 1280, 720);
-          ctx.drawImage(activeImg, (1280 - w) / 2, (720 - h) / 2, w, h);
-
-          // Draw Viral Hook Banner on Top & Hindi Subtitle on Bottom
-          drawTopHookBanner(ctx, hookText, 1280);
-          const currentCaption = rawCaptions[imgIndex] || rawCaptions[rawCaptions.length - 1] || "";
-          drawWrappedSubtitle(ctx, currentCaption, 1280, 720);
-
-          currentFrame++;
-          if (currentFrame % fps === 0) {
-            status.innerText = `🎬 वायरल वीडियो रेंडर हो रहा है: ${Math.round((currentFrame / totalFrames) * 100)}% पूरा...`;
           }
         }, 1000 / fps);
-      } catch (err) {
-        status.style.color = "#ff8a80";
-        status.innerText = "❌ त्रुटि: " + err.message;
-        btn.disabled = false;
-        btn.innerText = "🔥 वायरल YouTube वीडियो बनाएँ (Hook + Subtitles)";
-      }
-    }
-
-    function downloadViralVideo() {
-      if (!generatedVideoUrl) return;
-      const a = document.createElement("a");
-      a.href = generatedVideoUrl;
-      a.download = "youtube-viral-video-" + Date.now() + ".webm";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      });
     }
   </script>
 </body>
 </html>
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouTube Viral AI Video Studio (HF + Pro)</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #06100d; color: #f4f7f5; padding: 14px; }
-    .card { max-width: 720px; margin: 0 auto 16px; background: #0d1d18; border: 1px solid #d4af37; border-radius: 14px; padding: 16px; }
-    h1 { margin: 0 0 4px; color: #ffd700; font-size: 22px; text-align: center; }
-    .sub { margin: 0; color: #b7d1c7; font-size: 13px; text-align: center; }
-    h2 { margin: 0 0 12px; color: #ffd700; font-size: 18px; border-bottom: 1px solid #244a3e; padding-bottom: 6px; }
-    label { display: block; font-size: 13px; color: #cde3da; margin-bottom: 5px; font-weight: 600; }
-    input, textarea, select { width: 100%; padding: 11px; border-radius: 9px; border: 1px solid #2e5d4e; background: #06100d; color: #fff; font-size: 15px; margin-bottom: 11px; }
-    button { width: 100%; padding: 13px; border: none; border-radius: 9px; background: linear-gradient(135deg, #d4af37, #f5ce42); color: #06100d; font-weight: 800; font-size: 16px; cursor: pointer; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .preset-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .preset-btn { background: #164e3f; color: #ffd700; border: 1px solid #2e5d4e; padding: 9px; font-size: 13px; font-weight: 600; border-radius: 8px; }
-    .btn-sec { background: #164e3f; color: #ffd700; border: 1px solid #ffd700; margin-top: 8px; }
-    .status { margin-top: 10px; padding: 10px; border-radius: 8px; background: #06100d; border: 1px solid #2e5d4e; font-size: 14px; color: #a8e6cf; line-height: 1.4; }
-    img, video { width: 100%; border-radius: 10px; margin-top: 12px; border: 2px solid #ffd700; display: none; background: #000; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>🎬 YouTube Viral AI Video Studio</h1>
-    <p class="sub">Hugging Face प्रोफ़ाइल + वायरल हुक + हिंदी सबटाइटल वीडियो मेकर</p>
-  </div>
-
-  <!-- Hugging Face टोकन बॉक्स -->
-  <div class="card">
-    <h2>1. अपनी Hugging Face API Key जोड़ें (तेज़ इमेज के लिए)</h2>
-    <label for="hfToken">Access Token (hf_... से शुरू होने वाला नया टोकन):</label>
-    <input type="password" id="hfToken" placeholder="hf_xxxxxxxxxxxxxxxxxxxxxxxx" />
-    <button type="button" onclick="saveHfToken()">🔑 टोकन सेव करें</button>
-    <div id="tokenMsg" class="status">स्थिति: अपना Hugging Face टोकन डालकर सेव करें (यह आपके ब्राउज़र में सुरक्षित रहेगा)।</div>
-  </div>
-
-  <!-- भाग 1: AI इमेज जनरेटर (HF + Fallback) -->
-  <div class="card">
-    <h2>2. 16:9 वायरल सीन इमेज बनाएँ</h2>
-    <label>तैयार वायरल थीम चुनें:</label>
-    <div class="preset-row">
-      <button type="button" class="preset-btn" onclick="setTheme('Lord Krishna and Arjuna on golden chariot in Kurukshetra battlefield, glowing divine aura')">🙏 महाभारत रहस्य</button>
-      <button type="button" class="preset-btn" onclick="setTheme('Chhatrapati Shivaji Maharaj leading Maratha warriors on horse near ancient fort at sunrise')">⚔️ वीर मराठा इतिहास</button>
-      <button type="button" class="preset-btn" onclick="setTheme('Mysterious ancient Indian haunted temple at midnight in dense fog with glowing blue lantern')">👻 रहस्य और सस्पेंस</button>
-      <button type="button" class="preset-btn" onclick="setTheme('Lord Shiva meditating on snowy Mount Kailash with cosmic galaxies and glowing trishul')">🔱 शिव शक्ति कथा</button>
-    </div>
-
-    <label for="aiPrompt">दृश्य लिखें (अंग्रेजी में):</label>
-    <textarea id="aiPrompt" rows="2">Lord Krishna and Arjuna on golden chariot in Kurukshetra battlefield, glowing divine aura</textarea>
-
-    <label for="styleLock">विज़ुअल स्टाइल लॉक:</label>
-    <select id="styleLock">
-      <option value=", ultra realistic 3D cinematic movie style, dramatic lighting, rich colors, 8k">🎬 3D सिनेमैटिक मूवी स्टाइल</option>
-      <option value=", epic Indian mythological digital painting, golden glow, hyper detailed, 8k">🎨 पौराणिक गोल्डन पेंटिंग स्टाइल</option>
-      <option value=", dark moody thriller photography, volumetric fog, sharp focus, 8k">🌑 डार्क सस्पेंस थ्रिलर स्टाइल</option>
-    </select>
-
-    <button type="button" id="imgBtn" onclick="generateWithHF()">🖼️ Hugging Face से 16:9 इमेज बनाएँ</button>
-    <div id="imgStatus" class="status">स्थिति: तैयार है।</div>
-    <img id="previewImg" alt="AI Viral Scene" />
-    <a id="dlImgLink" style="display:none; text-decoration:none;" download="hf-viral-scene.jpg">
-      <button type="button" class="btn-sec">⬇️ यह इमेज फोन में सेव करें (Save Image)</button>
-    </a>
-  </div>
-
-  <!-- भाग 2: वायरल वीडियो मेकर -->
-  <div class="card">
-    <h2>3. वायरल हुक और हिंदी सबटाइटल वाला वीडियो बनाएँ</h2>
-    <label for="hookTitle">टॉप वायरल हुक टाइटल (पूरे वीडियो में ऊपर दिखेगा):</label>
-    <input type="text" id="hookTitle" value="महाभारत का वह गुप्त रहस्य जो बहुत कम लोग जानते हैं!" />
-
-    <label for="galleryFiles">गैलरी से सेव की हुई इमेज चुनें (1 से 6 फोटो एक साथ):</label>
-    <input type="file" id="galleryFiles" accept="image/*" multiple />
-
-    <label for="captionsInput">हर फोटो के लिए हिंदी सबटाइटल (हर लाइन = एक फोटो):</label>
-    <textarea id="captionsInput" rows="4">कुरुक्षेत्र की रणभूमि में जब अर्जुन का धनुष काँपने लगा...
-तब भगवान श्रीकृष्ण ने उन्हें जीवन का सबसे बड़ा सत्य बताया।
-कर्म ही सबसे बड़ा धर्म है, फल की चिंता कभी मत करो!</textarea>
-
-    <label for="secPerSlide">हर सीन की अवधि:</label>
-    <select id="secPerSlide">
-      <option value="4">4 सेकंड प्रति सीन</option>
-      <option value="6" selected>6 सेकंड प्रति सीन</option>
-      <option value="8">8 सेकंड प्रति सीन</option>
-    </select>
-
-    <button type="button" id="vidBtn" onclick="buildViralVideo()">🔥 वायरल YouTube वीडियो बनाएँ</button>
-    <div id="vidStatus" class="status">स्थिति: फोटो चुनें और वीडियो बनाएँ।</div>
-    <canvas id="vidCanvas" width="1280" height="720" style="display:none;"></canvas>
-    <video id="finalVideo" controls playsinline></video>
-    <button type="button" id="dlVidBtn" class="btn-sec" style="display:none;" onclick="downloadViralVideo()">⬇️ वायरल वीडियो फोन में डाउनलोड करें</button>
-  </div>
-
-  <script>
-    let generatedVideoUrl = "";
-    let currentImgBlobUrl = "";
-
-    window.onload = function () {
-      const saved = localStorage.getItem("hf_api_token");
-      if (saved) {
-        document.getElementById("hfToken").value = saved;
-        document.getElementById("tokenMsg").innerText = "✅ आपका Hugging Face टोकन सक्रिय है!";
-      }
-    };
-
-    function saveHfToken() {
-      const t = document.getElementById("hfToken").value.trim();
-      const msg = document.getElementById("tokenMsg");
-      if (!t.startsWith("hf_")) {
-        msg.style.color = "#ff8a80";
-        msg.innerText = "⚠️ कृपया सही टोकन डालें जो छोटे 'hf_' से शुरू होता है।";
-        return;
-      }
-      localStorage.setItem("hf_api_token", t);
-      msg.style.color = "#a8e6cf";
-      msg.innerText = "✅ Hugging Face टोकन सेव हो गया है! अब तेज़ी से इमेज बनेगी।";
-    }
-
-    function setTheme(text) {
-      document.getElementById("aiPrompt").value = text;
-    }
-
-    async function generateWithHF() {
-      const rawPrompt = document.getElementById("aiPrompt").value.trim();
-      const style = document.getElementById("styleLock").value;
-      const token = document.getElementById("hfToken").value.trim() || localStorage.getItem("hf_api_token");
-      const status = document.getElementById("imgStatus");
-      const img = document.getElementById("previewImg");
-      const dlLink = document.getElementById("dlImgLink");
-      const btn = document.getElementById("imgBtn");
-
-      if (!rawPrompt) {
-        status.style.color = "#ff8a80";
-        status.innerText = "⚠️ कृपया दृश्य लिखें।";
-        return;
-      }
-
-      const fullPrompt = rawPrompt + style;
-      btn.disabled = true;
-      btn.innerText = "⏳ Hugging Face से इमेज बन रही है...";
-      status.style.color = "#a8e6cf";
-      img.style.display = "none";
-      dlLink.style.display = "none";
-
-      // Hugging Face के नए और चालू मॉडल endpoints
-      const hfEndpoints = [
-        "https://router.huggingface.co/together/v1/images/generations",
-        "https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0",
-        "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-dev"
-      ];
-
-      let successBlob = null;
-
-      if (token && token.startsWith("hf_")) {
-        status.innerText = "आपके Hugging Face प्रोफ़ाइल टोकन से कनेक्ट हो रहा है...";
-        for (const ep of hfEndpoints) {
-          try {
-            if (ep.includes("together")) {
-              const res = await fetch(ep, {
-                method: "POST",
-                headers: {
-                  "Authorization": `Bearer ${token}`,
-                  "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                  model: "black-forest-labs/FLUX.1-schnell-Free",
-                  prompt: fullPrompt,
-                  width: 1280,
-                  height: 720,
-                  steps: 4,
-                  response_format: "b64_json"
-                })
-              });
-              if (res.ok) {
-                const data = await res.json();
-                if (data.data && data.data[0] && data.data[0].b64_json) {
-                  const byteChars = atob(data.data[0].b64_json);
-                  const byteNums = new Array(byteChars.length);
-                  for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
-                  successBlob = new Blob([new Uint8Array(byteNums)], { type: "image/jpeg" });
-                  status.innerText = "⚡ Hugging Face (FLUX.1) से HD इमेज तैयार!";
-                  break;
-                }
-              }
-            } else {
-              const res = await fetch(ep, {
-                method: "POST",
-                headers: {
-                  "Authorization": `Bearer ${token}`,
-                  "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ inputs: fullPrompt })
-              });
-              if (res.ok) {
-                successBlob = await res.blob();
-                status.innerText = "⚡ Hugging Face सर्वर से HD इमेज तैयार!";
-                break;
-              }
-            }
-          } catch (e) {}
-        }
-      }
-
-      if (successBlob) {
-        if (currentImgBlobUrl) URL.revokeObjectURL(currentImgBlobUrl);
-        currentImgBlobUrl = URL.createObjectURL(successBlob);
-        img.src = currentImgBlobUrl;
-        img.style.display = "block";
-        dlLink.href = currentImgBlobUrl;
-        dlLink.style.display = "block";
-        btn.disabled = false;
-        btn.innerText = "🖼️ Hugging Face से 16:9 इमेज बनाएँ";
-        return;
-      }
-
-      // बैकअप इंजन (यदि HF टोकन न डाला हो या मुफ़्त लिमिट पूरी हो गई हो)
-      status.innerText = "HF सर्वर व्यस्त होने के कारण मुफ़्त बैकअप इंजन से इमेज बन रही है...";
-      const seed = Math.floor(Math.random() * 999999);
-      const fallbackUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(fullPrompt) + "?width=1280&height=720&nologo=true&seed=" + seed;
-      img.onload = () => {
-        img.style.display = "block";
-        dlLink.href = fallbackUrl;
-        dlLink.style.display = "block";
-        status.innerText = "✅ बैकअप इंजन से इमेज तैयार है! नीचे सेव करें।";
-        btn.disabled = false;
-        btn.innerText = "🖼️ Hugging Face से 16:9 इमेज बनाएँ";
-      };
-      img.onerror = () => {
-        status.style.color = "#ff8a80";
-        status.innerText = "❌ दोनों सर्वर अभी व्यस्त हैं, कृपया 30 सेकंड बाद दोबारा दबाएँ।";
-        btn.disabled = false;
-        btn.innerText = "🖼️ Hugging Face से 16:9 इमेज बनाएँ";
-      };
-      img.src = fallbackUrl;
-    }
-
-    function loadLocalFile(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = e => {
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => reject(new Error("फोटो पढ़ी नहीं जा सकी।"));
-          img.src = e.target.result;
-        };
-        reader.onerror = () => reject(new Error("फाइल त्रुटि।"));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function drawRoundedBox(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
-
-    function drawWrappedSubtitle(ctx, text, canvasWidth, canvasHeight) {
-      if (!text) return;
-      ctx.font = "bold 34px system-ui, sans-serif";
-      const maxWidth = canvasWidth - 140;
-      const words = text.split(" ");
-      const lines = [];
-      let currentLine = "";
-
-      for (let i = 0; i < words.length; i++) {
-        const testLine = currentLine ? currentLine + " " + words[i] : words[i];
-        if (ctx.measureText(testLine).width > maxWidth && currentLine) {
-          lines.push(currentLine);
-          currentLine = words[i];
-        } else {
-          currentLine = testLine;
-        }
-      }
-      if (currentLine) lines.push(currentLine);
-
-      const lineHeight = 44;
-      const boxHeight = lines.length * lineHeight + 28;
-      const boxY = canvasHeight - boxHeight - 32;
-
-      ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
-      drawRoundedBox(ctx, 50, boxY, canvasWidth - 100, boxHeight, 16);
-      ctx.fill();
-
-      ctx.strokeStyle = "#ffd700";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-    
