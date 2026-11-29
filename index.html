@@ -3,268 +3,153 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Video & Scene Studio</title>
+  <title>YouTube Viral AI Video Studio</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #07130f; color: #f4f7f5; padding: 14px; }
-    .card { max-width: 640px; margin: 0 auto 14px; background: #0e1f1a; border: 1px solid #d4af37; border-radius: 14px; padding: 16px; }
+    body { margin: 0; background: #06100d; color: #f4f7f5; padding: 14px; }
+    .card { max-width: 720px; margin: 0 auto 16px; background: #0d1d18; border: 1px solid #d4af37; border-radius: 14px; padding: 16px; box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
     h1 { margin: 0 0 4px; color: #ffd700; font-size: 22px; text-align: center; }
     .sub { margin: 0; color: #b7d1c7; font-size: 13px; text-align: center; }
-    h2 { margin: 0 0 10px; color: #ffd700; font-size: 17px; }
-    label { display: block; font-size: 13px; color: #cde3da; margin-bottom: 5px; }
-    input, textarea, select { width: 100%; padding: 11px; border-radius: 9px; border: 1px solid #2e5d4e; background: #07130f; color: #fff; font-size: 15px; margin-bottom: 10px; }
-    button { width: 100%; padding: 13px; border: none; border-radius: 9px; background: linear-gradient(135deg, #d4af37, #f5ce42); color: #07130f; font-weight: 700; font-size: 16px; cursor: pointer; }
-    button:disabled { opacity: 0.6; }
-    .btn-sec { background: #164e3f; color: #ffd700; border: 1px solid #ffd700; margin-top: 8px; }
-    .status { margin-top: 10px; padding: 10px; border-radius: 8px; background: #07130f; border: 1px solid #2e5d4e; font-size: 14px; color: #a8e6cf; }
-    .stage { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; border: 2px solid #ffd700; margin-top: 12px; display: none; }
-    .stage img { width: 100%; height: 100%; object-fit: cover; transition: transform 8s ease-in-out; }
-    .stage.playing img { transform: scale(1.16); }
-    .caption { position: absolute; bottom: 10px; left: 10px; right: 10px; background: rgba(0,0,0,0.72); color: #ffd700; padding: 8px 12px; border-radius: 8px; font-size: 14px; text-align: center; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>🎬 AI Video &amp; Scene Studio</h1>
-    <p class="sub">16:9 AI दृश्य, सिनेमैटिक एनिमेशन और हिंदी वॉइसओवर स्टूडियो</p>
-  </div>
-
-  <div class="card">
-    <h2>1. दृश्य और हिंदी कहानी लिखें</h2>
-    <label>दृश्य बनाने का तरीका</label>
-    <select id="srcMode" onchange="toggleSrc()">
-      <option value="ai">AI से नया 16:9 दृश्य बनाएँ (मुफ़्त इंजन)</option>
-      <option value="file">अपने फोन की गैलरी से फोटो चुनें</option>
-    </select>
-
-    <div id="aiBox">
-      <label>अंग्रेजी में दृश्य लिखें (AI Prompt)</label>
-      <textarea id="prompt" rows="3" placeholder="Epic Kurukshetra battlefield at sunrise, Lord Krishna and Arjuna on golden chariot, cinematic 4k">Epic Kurukshetra battlefield at sunrise, Lord Krishna and Arjuna on golden chariot, cinematic 4k</textarea>
-    </div>
-
-    <div id="fileBox" style="display:none;">
-      <label>फोन से फोटो चुनें</label>
-      <input type="file" id="imgUpload" accept="image/*" />
-    </div>
-
-    <label>हिंदी वॉइसओवर (जो आवाज़ वीडियो पर बोलनी है)</label>
-    <textarea id="hindiText" rows="2" placeholder="हे पार्थ! तू केवल अपना कर्म कर, फल की चिंता मत कर।">हे पार्थ! तू केवल अपना कर्म कर, फल की चिंता मत कर।</textarea>
-
-    <button id="createBtn" onclick="buildScene()">✨ 16:9 AI सीन और वीडियो चलाएँ</button>
-    <div id="logBox" class="status">✅ टूल पूरी तरह तैयार है! ऊपर बटन दबाकर तुरंत जांचें।</div>
-
-    <div id="stage" class="stage">
-      <img id="sceneImg" alt="AI Scene" />
-      <div id="capBox" class="caption"></div>
-    </div>
-
-    <button id="replayBtn" class="btn-sec" style="display:none;" onclick="playAnimation()">▶️ दोबारा चलाएँ (Zoom + आवाज़)</button>
-    <button id="dlImgBtn" class="btn-sec" style="display:none;" onclick="downloadImage()">⬇️ यह 16:9 HD दृश्य फोन में सेव करें</button>
-  </div>
-
-  <script>
-    let currentBlobUrl = "";
-
-    function setLog(msg, isErr) {
-      const box = document.getElementById("logBox");
-      box.style.color = isErr ? "#ff8a80" : "#a8e6cf";
-      box.innerText = msg;
-    }
-
-    function toggleSrc() {
-      const m = document.getElementById("srcMode").value;
-      document.getElementById("aiBox").style.display = m === "ai" ? "block" : "none";
-      document.getElementById("fileBox").style.display = m === "file" ? "block" : "none";
-    }
-
-    async function buildScene() {
-      const btn = document.getElementById("createBtn");
-      const mode = document.getElementById("srcMode").value;
-      btn.disabled = true;
-      btn.innerText = "⏳ तैयार हो रहा है...";
-
-      try {
-        if (mode === "ai") {
-          const p = document.getElementById("prompt").value.trim();
-          if (!p) throw new Error("कृपया दृश्य (Prompt) बॉक्स में कुछ लिखें।");
-          setLog("AI से 16:9 HD दृश्य बन रहा है (10–15 सेकंड रुकें)...");
-          const seed = Math.floor(Math.random() * 999999);
-          const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(p) + "?width=1280&height=720&nologo=true&seed=" + seed;
-          const res = await fetch(url);
-          if (!res.ok) throw new Error("AI सर्वर व्यस्त है, कृपया दोबारा बटन दबाएँ।");
-          const blob = await res.blob();
-          if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
-          currentBlobUrl = URL.createObjectURL(blob);
-        } else {
-          const file = document.getElementById("imgUpload").files[0];
-          if (!file) throw new Error("कृपया फोन से एक फोटो चुनें।");
-          if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
-          currentBlobUrl = URL.createObjectURL(file);
-        }
-
-        const img = document.getElementById("sceneImg");
-        img.onload = () => {
-          document.getElementById("stage").style.display = "block";
-          document.getElementById("replayBtn").style.display = "block";
-          document.getElementById("dlImgBtn").style.display = "block";
-          setLog("🎉 आपका 16:9 दृश्य तैयार है और चल रहा है!");
-          playAnimation();
-          btn.disabled = false;
-          btn.innerText = "✨ 16:9 AI सीन और वीडियो चलाएँ";
-        };
-        img.src = currentBlobUrl;
-      } catch (err) {
-        setLog("❌ " + err.message, true);
-        btn.disabled = false;
-        btn.innerText = "✨ 16:9 AI सीन और वीडियो चलाएँ";
-      }
-    }
-
-    function playAnimation() {
-      const stage = document.getElementById("stage");
-      const text = document.getElementById("hindiText").value.trim();
-      document.getElementById("capBox").innerText = text;
-      stage.classList.remove("playing");
-      void stage.offsetWidth;
-      stage.classList.add("playing");
-
-      if ("speechSynthesis" in window && text) {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = "hi-IN";
-        utter.rate = 0.95;
-        window.speechSynthesis.speak(utter);
-      }
-    }
-
-    function downloadImage() {
-      if (!currentBlobUrl) return;
-      const a = document.createElement("a");
-      a.href = currentBlobUrl;
-      a.download = "ai-scene-16x9-" + Date.now() + ".jpg";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-  </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>संपूर्ण AI इमेज और वीडियो स्टूडियो</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #07130f; color: #f4f7f5; padding: 14px; }
-    .card { max-width: 680px; margin: 0 auto 16px; background: #0e1f1a; border: 1px solid #d4af37; border-radius: 14px; padding: 16px; }
-    h1 { margin: 0 0 4px; color: #ffd700; font-size: 22px; text-align: center; }
-    .sub { margin: 0; color: #b7d1c7; font-size: 13px; text-align: center; }
-    h2 { margin: 0 0 10px; color: #ffd700; font-size: 18px; border-bottom: 1px solid #244a3e; padding-bottom: 6px; }
-    label { display: block; font-size: 13px; color: #cde3da; margin-bottom: 6px; }
-    input, textarea, select { width: 100%; padding: 11px; border-radius: 9px; border: 1px solid #2e5d4e; background: #07130f; color: #fff; font-size: 15px; margin-bottom: 10px; }
-    button { width: 100%; padding: 13px; border: none; border-radius: 9px; background: linear-gradient(135deg, #d4af37, #f5ce42); color: #07130f; font-weight: 700; font-size: 16px; cursor: pointer; }
-    button:disabled { opacity: 0.6; }
+    h2 { margin: 0 0 12px; color: #ffd700; font-size: 18px; border-bottom: 1px solid #244a3e; padding-bottom: 6px; }
+    label { display: block; font-size: 13px; color: #cde3da; margin-bottom: 5px; font-weight: 600; }
+    input, textarea, select { width: 100%; padding: 11px; border-radius: 9px; border: 1px solid #2e5d4e; background: #06100d; color: #fff; font-size: 15px; margin-bottom: 11px; }
+    button { width: 100%; padding: 13px; border: none; border-radius: 9px; background: linear-gradient(135deg, #d4af37, #f5ce42); color: #06100d; font-weight: 800; font-size: 16px; cursor: pointer; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
     .preset-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .preset-btn { background: #164e3f; color: #ffd700; border: 1px solid #2e5d4e; padding: 9px; font-size: 13px; font-weight: 600; border-radius: 8px; }
     .btn-sec { background: #164e3f; color: #ffd700; border: 1px solid #ffd700; margin-top: 8px; }
-    .status { margin-top: 10px; padding: 10px; border-radius: 8px; background: #07130f; border: 1px solid #2e5d4e; font-size: 14px; color: #a8e6cf; }
+    .status { margin-top: 10px; padding: 10px; border-radius: 8px; background: #06100d; border: 1px solid #2e5d4e; font-size: 14px; color: #a8e6cf; line-height: 1.4; }
     img, video { width: 100%; border-radius: 10px; margin-top: 12px; border: 2px solid #ffd700; display: none; background: #000; }
+    .badge { display: inline-block; background: #ffd700; color: #06100d; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-bottom: 6px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>🎬 संपूर्ण AI इमेज और वीडियो स्टूडियो</h1>
-    <p class="sub">भगवान, भारतीय इतिहास, योद्धा, मनुष्य और कहानियों के 16:9 दृश्य व वीडियो बनाएँ</p>
+    <div style="text-align:center;"><span class="badge">PRO VIRAL EDITION</span></div>
+    <h1>🎬 YouTube Viral AI Video Studio</h1>
+    <p class="sub">वायरल हुक टाइटल + चमकते हिंदी सबटाइटल्स + सिनेमैटिक मोशन (16:9 HD)</p>
   </div>
 
-  <!-- भाग 1: AI इमेज जनरेटर -->
+  <!-- भाग 1: कंसिस्टेंट AI इमेज जनरेटर + स्मार्ट टाइमर -->
   <div class="card">
-    <h2>भाग 1: AI से 16:9 HD इमेज बनाएँ (भगवान / इतिहास / मनुष्य)</h2>
-    <label>1-क्लिक तैयार विषय चुनें (या नीचे खुद लिखें):</label>
+    <h2>भाग 1: 16:9 वायरल सीन इमेज बनाएँ (46s स्मार्ट टाइमर के साथ)</h2>
+    <label>तैयार वायरल थीम चुनें:</label>
     <div class="preset-row">
-      <button type="button" class="preset-btn" onclick="setPreset('Lord Krishna and Arjuna on golden chariot in Kurukshetra battlefield, divine golden aura, epic Indian mythology, 4k cinematic')">🙏 श्रीकृष्ण और अर्जुन (महाभारत)</button>
-      <button type="button" class="preset-btn" onclick="setPreset('Chhatrapati Shivaji Maharaj on royal horse with Maratha warriors and fort in background, epic Indian history, 4k realistic')">⚔️ छत्रपति शिवाजी महाराज (इतिहास)</button>
-      <button type="button" class="preset-btn" onclick="setPreset('Lord Shiva meditating on snowy Mount Kailash with glowing trishul and cosmic stars, divine 4k cinematic')">🔱 भगवान शिव (कैलाश पर्वत)</button>
-      <button type="button" class="preset-btn" onclick="setPreset('Ancient Indian village life with farmers, royal palace in distance, golden sunrise, realistic humans, 4k')">🏛️ प्राचीन भारत और जनजीवन</button>
+      <button type="button" class="preset-btn" onclick="setTheme('Lord Krishna and Arjuna on golden chariot in Kurukshetra battlefield, glowing divine aura')">🙏 महाभारत रहस्य</button>
+      <button type="button" class="preset-btn" onclick="setTheme('Chhatrapati Shivaji Maharaj leading Maratha warriors on horse near ancient fort at sunrise')">⚔️ वीर मराठा इतिहास</button>
+      <button type="button" class="preset-btn" onclick="setTheme('Mysterious ancient Indian haunted temple at midnight in dense fog with glowing blue lantern')">👻 रहस्य और सस्पेंस</button>
+      <button type="button" class="preset-btn" onclick="setTheme('Lord Shiva meditating on snowy Mount Kailash with cosmic galaxies and glowing trishul')">🔱 शिव शक्ति कथा</button>
     </div>
 
-    <label for="aiPrompt">दृश्य का विवरण (अंग्रेजी में लिखें):</label>
-    <textarea id="aiPrompt" rows="3" placeholder="यहाँ किसी भी भगवान, इतिहास, योद्धा या इंसान का दृश्य लिखें...">Lord Krishna and Arjuna on golden chariot in Kurukshetra battlefield, divine golden aura, epic Indian mythology, 4k cinematic</textarea>
+    <label for="aiPrompt">दृश्य लिखें (अंग्रेजी में):</label>
+    <textarea id="aiPrompt" rows="2" placeholder="दृश्य लिखें...">Lord Krishna and Arjuna on golden chariot in Kurukshetra battlefield, glowing divine aura</textarea>
 
-    <button type="button" id="imgBtn" onclick="generateAIImage()">🖼️ AI से 16:9 HD इमेज बनाएँ</button>
-    <div id="imgStatus" class="status">स्थिति: तैयार है। ऊपर विषय चुनें और बटन दबाएँ।</div>
-    <img id="previewImg" alt="AI Generated Scene" />
-    <a id="dlImgLink" style="display:none; text-decoration:none;" download="ai-scene-16x9.jpg">
+    <label for="styleLock">विज़ुअल स्टाइल लॉक (सभी सीन एक जैसे दिखने के लिए):</label>
+    <select id="styleLock">
+      <option value=", ultra realistic 3D cinematic movie style, dramatic lighting, rich colors, 8k">🎬 3D सिनेमैटिक मूवी स्टाइल (सबसे वायरल)</option>
+      <option value=", epic Indian mythological digital painting, golden glow, hyper detailed, 8k">🎨 पौराणिक गोल्डन पेंटिंग स्टाइल</option>
+      <option value=", dark moody thriller photography, volumetric fog, sharp focus, 8k">🌑 डार्क सस्पेंस थ्रिलर स्टाइल</option>
+    </select>
+
+    <button type="button" id="imgBtn" onclick="generateViralImage()">🖼️ 16:9 वायरल सीन इमेज बनाएँ</button>
+    <div id="imgStatus" class="status">स्थिति: तैयार है। हर इमेज के बाद 46 सेकंड का टाइमर अपने आप चलेगा ताकि एरर न आए।</div>
+    <img id="previewImg" alt="AI Viral Scene" />
+    <a id="dlImgLink" style="display:none; text-decoration:none;" download="viral-scene-16x9.jpg">
       <button type="button" class="btn-sec">⬇️ यह इमेज फोन में सेव करें (Save Image)</button>
     </a>
   </div>
 
-  <!-- भाग 2: असली वीडियो मेकर (गैलरी की फोटो से) -->
+  <!-- भाग 2: वायरल हुक + हिंदी सबटाइटल वीडियो मेकर -->
   <div class="card">
-    <h2>भाग 2: सेव की हुई इमेज से असली 16:9 वीडियो बनाएँ</h2>
-    <label for="galleryFiles">ऊपर सेव की गई 1 या एक साथ कई (2–5) फोटो चुनें:</label>
+    <h2>भाग 2: वायरल हुक और हिंदी सबटाइटल वाला असली वीडियो बनाएँ</h2>
+    
+    <label for="hookTitle">1. टॉप वायरल हुक टाइटल (पूरे वीडियो में ऊपर दिखेगा):</label>
+    <input type="text" id="hookTitle" value="महाभारत का वह गुप्त रहस्य जो बहुत कम लोग जानते हैं!" placeholder="जैसे: क्या आप जानते हैं इस मंदिर का रहस्य?" />
+
+    <label for="galleryFiles">2. गैलरी से अपनी सेव की हुई इमेज चुनें (1 से 6 फोटो एक साथ):</label>
     <input type="file" id="galleryFiles" accept="image/*" multiple />
 
-    <label for="secPerSlide">हर फोटो कितने सेकंड चलेगी:</label>
+    <label for="captionsInput">3. हर फोटो के लिए हिंदी सबटाइटल (हर लाइन = एक फोटो का सबटाइटल):</label>
+    <textarea id="captionsInput" rows="4" placeholder="पहली फोटो का हिंदी वाक्य&#10;दूसरी फोटो का हिंदी वाक्य&#10;तीसरी फोटो का हिंदी वाक्य">कुरुक्षेत्र की रणभूमि में जब अर्जुन का धनुष काँपने लगा...
+तब भगवान श्रीकृष्ण ने उन्हें जीवन का सबसे बड़ा सत्य बताया।
+कर्म ही सबसे बड़ा धर्म है, फल की चिंता कभी मत करो!</textarea>
+
+    <label for="secPerSlide">4. हर सीन की गति (Duration):</label>
     <select id="secPerSlide">
-      <option value="4">4 सेकंड प्रति फोटो</option>
-      <option value="6" selected>6 सेकंड प्रति फोटो</option>
-      <option value="8">8 सेकंड प्रति फोटो</option>
+      <option value="4">4 सेकंड प्रति सीन (तेज़ वायरल पेस)</option>
+      <option value="6" selected>6 सेकंड प्रति सीन (स्टोरी मोड)</option>
+      <option value="8">8 सेकंड प्रति सीन (डिटेल मोड)</option>
     </select>
 
-    <button type="button" id="vidBtn" onclick="createRealVideo()">🎥 सभी फोटो जोड़कर असली वीडियो बनाएँ</button>
-    <div id="vidStatus" class="status">स्थिति: पहले भाग 1 से इमेज सेव करें, फिर यहाँ चुनकर वीडियो बनाएँ।</div>
+    <button type="button" id="vidBtn" onclick="buildViralVideo()">🔥 वायरल YouTube वीडियो बनाएँ (Hook + Subtitles)</button>
+    <div id="vidStatus" class="status">स्थिति: फोटो चुनें, ऊपर हुक और सबटाइटल लिखें और बटन दबाएँ।</div>
     <canvas id="vidCanvas" width="1280" height="720" style="display:none;"></canvas>
     <video id="finalVideo" controls playsinline></video>
-    <button type="button" id="dlVidBtn" class="btn-sec" style="display:none;" onclick="downloadRealVideo()">⬇️ तैयार वीडियो फोन में डाउनलोड करें</button>
+    <button type="button" id="dlVidBtn" class="btn-sec" style="display:none;" onclick="downloadViralVideo()">⬇️ वायरल वीडियो फोन में डाउनलोड करें</button>
   </div>
 
   <script>
     let generatedVideoUrl = "";
+    let cooldownTimer = null;
 
-    function setPreset(text) {
+    function setTheme(text) {
       document.getElementById("aiPrompt").value = text;
     }
 
-    function generateAIImage() {
-      const prompt = document.getElementById("aiPrompt").value.trim();
+    function startCooldown(seconds) {
+      const btn = document.getElementById("imgBtn");
+      let left = seconds;
+      btn.disabled = true;
+      if (cooldownTimer) clearInterval(cooldownTimer);
+      cooldownTimer = setInterval(() => {
+        if (left <= 0) {
+          clearInterval(cooldownTimer);
+          btn.disabled = false;
+          btn.innerText = "🖼️ 16:9 वायरल सीन इमेज बनाएँ";
+          return;
+        }
+        btn.innerText = `⏳ अगली मुफ़्त इमेज के लिए ${left} सेकंड रुकें...`;
+        left--;
+      }, 1000);
+    }
+
+    function generateViralImage() {
+      const rawPrompt = document.getElementById("aiPrompt").value.trim();
+      const style = document.getElementById("styleLock").value;
       const status = document.getElementById("imgStatus");
       const img = document.getElementById("previewImg");
       const dlLink = document.getElementById("dlImgLink");
       const btn = document.getElementById("imgBtn");
 
-      if (!prompt) {
+      if (!rawPrompt) {
         status.style.color = "#ff8a80";
         status.innerText = "⚠️ कृपया ऊपर बॉक्स में कोई दृश्य लिखें।";
         return;
       }
 
+      const fullPrompt = rawPrompt + style;
       btn.disabled = true;
-      btn.innerText = "⏳ AI इमेज बन रही है (10-15 सेकंड रुकें)...";
+      btn.innerText = "⏳ AI वायरल सीन तैयार कर रहा है...";
       status.style.color = "#a8e6cf";
-      status.innerText = "AI इंजन से 16:9 HD इमेज मँगवाई जा रही है...";
+      status.innerText = "16:9 HD इमेज बन रही है (10–15 सेकंड रुकें)...";
       img.style.display = "none";
       dlLink.style.display = "none";
 
       const seed = Math.floor(Math.random() * 999999);
-      const imageUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=1280&height=720&nologo=true&seed=" + seed;
+      const imageUrl = "https://image.pollinations.ai/prompt/" + encodeURIComponent(fullPrompt) + "?width=1280&height=720&nologo=true&seed=" + seed;
 
       img.onload = function () {
         img.style.display = "block";
         dlLink.href = imageUrl;
         dlLink.style.display = "block";
-        status.innerText = "✅ इमेज तैयार है! नीचे 'Save Image' दबाएँ (या इमेज पर दबाकर रखकर Download करें), फिर भाग 2 से वीडियो बनाएँ।";
-        btn.disabled = false;
-        btn.innerText = "🖼️ AI से 16:9 HD इमेज बनाएँ";
+        status.innerText = "✅ सीन तैयार है! नीचे 'Save Image' दबाकर फोन में सेव करें।";
+        startCooldown(46);
       };
 
       img.onerror = function () {
         status.style.color = "#ff8a80";
-        status.innerText = "❌ सर्वर व्यस्त है, कृपया 5 सेकंड बाद दोबारा बटन दबाएँ।";
-        btn.disabled = false;
-        btn.innerText = "🖼️ AI से 16:9 HD इमेज बनाएँ";
+        status.innerText = "❌ सर्वर व्यस्त है, कृपया टाइमर पूरा होने पर दोबारा दबाएँ।";
+        startCooldown(15);
       };
 
       img.src = imageUrl;
@@ -284,8 +169,78 @@
       });
     }
 
-    async function createRealVideo() {
+    function drawRoundedBox(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawWrappedSubtitle(ctx, text, canvasWidth, canvasHeight) {
+      if (!text) return;
+      ctx.font = "bold 34px system-ui, sans-serif";
+      const maxWidth = canvasWidth - 140;
+      const words = text.split(" ");
+      const lines = [];
+      let currentLine = "";
+
+      for (let i = 0; i < words.length; i++) {
+        const testLine = currentLine ? currentLine + " " + words[i] : words[i];
+        if (ctx.measureText(testLine).width > maxWidth && currentLine) {
+          lines.push(currentLine);
+          currentLine = words[i];
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+
+      const lineHeight = 44;
+      const boxHeight = lines.length * lineHeight + 28;
+      const boxY = canvasHeight - boxHeight - 32;
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
+      drawRoundedBox(ctx, 50, boxY, canvasWidth - 100, boxHeight, 16);
+      ctx.fill();
+
+      ctx.strokeStyle = "#ffd700";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, canvasWidth / 2, boxY + 22 + idx * lineHeight + lineHeight / 2 - 8);
+      });
+    }
+
+    function drawTopHookBanner(ctx, hookText, canvasWidth) {
+      if (!hookText) return;
+      ctx.fillStyle = "rgba(10, 25, 20, 0.88)";
+      ctx.fillRect(0, 0, canvasWidth, 68);
+
+      ctx.fillStyle = "#ffd700";
+      ctx.fillRect(0, 64, canvasWidth, 4);
+
+      ctx.font = "bold 30px system-ui, sans-serif";
+      ctx.fillStyle = "#ffd700";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🔥 " + hookText, canvasWidth / 2, 34);
+    }
+
+    async function buildViralVideo() {
       const files = document.getElementById("galleryFiles").files;
+      const hookText = document.getElementById("hookTitle").value.trim();
+      const rawCaptions = document.getElementById("captionsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
       const status = document.getElementById("vidStatus");
       const btn = document.getElementById("vidBtn");
       const vid = document.getElementById("finalVideo");
@@ -294,7 +249,7 @@
 
       if (!files || files.length === 0) {
         status.style.color = "#ff8a80";
-        status.innerText = "⚠️ कृपया पहले अपनी गैलरी से कम से कम 1 या अधिक फोटो चुनें।";
+        status.innerText = "⚠️ कृपया पहले अपनी गैलरी से फोटो चुनें।";
         return;
       }
 
@@ -302,7 +257,7 @@
       vid.style.display = "none";
       dlBtn.style.display = "none";
       status.style.color = "#a8e6cf";
-      status.innerText = "फोटो लोड हो रही हैं...";
+      status.innerText = "वायरल वीडियो तैयार हो रहा है...";
 
       try {
         const images = [];
@@ -328,9 +283,9 @@
           vid.src = generatedVideoUrl;
           vid.style.display = "block";
           dlBtn.style.display = "block";
-          status.innerText = "🎉 आपका असली 16:9 वीडियो तैयार है! नीचे चलाकर देखें या डाउनलोड करें।";
+          status.innerText = "🎉 वायरल YouTube वीडियो (Hook + Subtitles के साथ) तैयार है!";
           btn.disabled = false;
-          btn.innerText = "🎥 सभी फोटो जोड़कर असली वीडियो बनाएँ";
+          btn.innerText = "🔥 वायरल YouTube वीडियो बनाएँ (Hook + Subtitles)";
         };
 
         recorder.start();
@@ -345,32 +300,39 @@
           const imgIndex = Math.floor(currentFrame / framesPerImg);
           const localFrame = currentFrame % framesPerImg;
           const progress = localFrame / framesPerImg;
-          const scale = 1 + progress * 0.12;
 
+          // Alternate Zoom-In and Zoom-Out for viral dynamic motion
+          const scale = (imgIndex % 2 === 0) ? (1 + progress * 0.14) : (1.14 - progress * 0.14);
           const activeImg = images[imgIndex];
           const w = 1280 * scale;
           const h = 720 * scale;
+
           ctx.clearRect(0, 0, 1280, 720);
           ctx.drawImage(activeImg, (1280 - w) / 2, (720 - h) / 2, w, h);
 
+          // Draw Viral Hook Banner on Top & Hindi Subtitle on Bottom
+          drawTopHookBanner(ctx, hookText, 1280);
+          const currentCaption = rawCaptions[imgIndex] || rawCaptions[rawCaptions.length - 1] || "";
+          drawWrappedSubtitle(ctx, currentCaption, 1280, 720);
+
           currentFrame++;
           if (currentFrame % fps === 0) {
-            status.innerText = `🎬 वीडियो बन रहा है: ${Math.round((currentFrame / totalFrames) * 100)}% पूरा...`;
+            status.innerText = `🎬 वायरल वीडियो रेंडर हो रहा है: ${Math.round((currentFrame / totalFrames) * 100)}% पूरा...`;
           }
         }, 1000 / fps);
       } catch (err) {
         status.style.color = "#ff8a80";
         status.innerText = "❌ त्रुटि: " + err.message;
         btn.disabled = false;
-        btn.innerText = "🎥 सभी फोटो जोड़कर असली वीडियो बनाएँ";
+        btn.innerText = "🔥 वायरल YouTube वीडियो बनाएँ (Hook + Subtitles)";
       }
     }
 
-    function downloadRealVideo() {
+    function downloadViralVideo() {
       if (!generatedVideoUrl) return;
       const a = document.createElement("a");
       a.href = generatedVideoUrl;
-      a.download = "story-video-16x9-" + Date.now() + ".webm";
+      a.download = "youtube-viral-video-" + Date.now() + ".webm";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
