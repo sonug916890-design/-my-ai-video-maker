@@ -3,574 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Video Maker Studio</title>
+  <title>AI Video & Scene Studio</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #07130f; color: #f4f7f5; padding: 16px; }
-    .container { max-width: 720px; margin: 0 auto; }
-    .header {
-      background: linear-gradient(135deg, #0d3b2e, #164e3f);
-      border: 1px solid #d4af37;
-      border-radius: 16px;
-      padding: 18px;
-      text-align: center;
-      margin-bottom: 16px;
-    }
-    .header h1 { margin: 0 0 6px; color: #ffd700; font-size: 24px; }
-    .header p { margin: 0; color: #cde3da; font-size: 14px; }
-    .card {
-      background: #0e1f1a;
-      border: 1px solid #244a3e;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .card h2 { margin: 0 0 10px; font-size: 18px; color: #ffd700; }
-    label { display: block; font-size: 13px; color: #b7d1c7; margin-bottom: 6px; }
-    input, textarea, select {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid #2e5d4e;
-      background: #07130f;
-      color: #ffffff;
-      font-size: 15px;
-      margin-bottom: 12px;
-    }
-    button {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #d4af37, #f5ce42);
-      color: #07130f;
-      font-weight: 700;
-      font-size: 16px;
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .secondary-btn {
-      background: #1a3c32;
-      color: #ffd700;
-      border: 1px solid #d4af37;
-      margin-top: 8px;
-    }
-    .status {
-      margin-top: 12px;
-      padding: 10px;
-      border-radius: 8px;
-      background: #07130f;
-      border: 1px solid #244a3e;
-      font-size: 14px;
-      color: #a8e6cf;
-      display: none;
-    }
-    video, canvas {
-      width: 100%;
-      border-radius: 12px;
-      margin-top: 14px;
-      border: 1px solid #d4af37;
-      background: #000;
-    }
-    video { display: none; }
-    .small { font-size: 12px; color: #9ab8ad; margin-top: -6px; margin-bottom: 10px; }
+    body { margin: 0; background: #07130f; color: #f4f7f5; padding: 14px; }
+    .card { max-width: 640px; margin: 0 auto 14px; background: #0e1f1a; border: 1px solid #d4af37; border-radius: 14px; padding: 16px; }
+    h1 { margin: 0 0 4px; color: #ffd700; font-size: 22px; text-align: center; }
+    .sub { margin: 0; color: #b7d1c7; font-size: 13px; text-align: center; }
+    h2 { margin: 0 0 10px; color: #ffd700; font-size: 17px; }
+    label { display: block; font-size: 13px; color: #cde3da; margin-bottom: 5px; }
+    input, textarea, select { width: 100%; padding: 11px; border-radius: 9px; border: 1px solid #2e5d4e; background: #07130f; color: #fff; font-size: 15px; margin-bottom: 10px; }
+    button { width: 100%; padding: 13px; border: none; border-radius: 9px; background: linear-gradient(135deg, #d4af37, #f5ce42); color: #07130f; font-weight: 700; font-size: 16px; cursor: pointer; }
+    button:disabled { opacity: 0.6; }
+    .btn-sec { background: #164e3f; color: #ffd700; border: 1px solid #ffd700; margin-top: 8px; }
+    .status { margin-top: 10px; padding: 10px; border-radius: 8px; background: #07130f; border: 1px solid #2e5d4e; font-size: 14px; color: #a8e6cf; }
+    .stage { position: relative; width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 12px; overflow: hidden; border: 2px solid #ffd700; margin-top: 12px; display: none; }
+    .stage img { width: 100%; height: 100%; object-fit: cover; transition: transform 8s ease-in-out; }
+    .stage.playing img { transform: scale(1.16); }
+    .caption { position: absolute; bottom: 10px; left: 10px; right: 10px; background: rgba(0,0,0,0.72); color: #ffd700; padding: 8px 12px; border-radius: 8px; font-size: 14px; text-align: center; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>🎬 AI Video Maker Studio</h1>
-      <p>AI से दृश्य बनाएँ और सीधे 16:9 सिनेमैटिक वीडियो तैयार करें</p>
+  <div class="card">
+    <h1>🎬 AI Video &amp; Scene Studio</h1>
+    <p class="sub">16:9 AI दृश्य, सिनेमैटिक एनिमेशन और हिंदी वॉइसओवर स्टूडियो</p>
+  </div>
+
+  <div class="card">
+    <h2>1. दृश्य और हिंदी कहानी लिखें</h2>
+    <label>दृश्य बनाने का तरीका</label>
+    <select id="srcMode" onchange="toggleSrc()">
+      <option value="ai">AI से नया 16:9 दृश्य बनाएँ (मुफ़्त इंजन)</option>
+      <option value="file">अपने फोन की गैलरी से फोटो चुनें</option>
+    </select>
+
+    <div id="aiBox">
+      <label>अंग्रेजी में दृश्य लिखें (AI Prompt)</label>
+      <textarea id="prompt" rows="3" placeholder="Epic Kurukshetra battlefield at sunrise, Lord Krishna and Arjuna on golden chariot, cinematic 4k">Epic Kurukshetra battlefield at sunrise, Lord Krishna and Arjuna on golden chariot, cinematic 4k</textarea>
     </div>
 
-    <div class="card">
-      <h2>1. अपनी Hugging Face API Key जोड़ें</h2>
-      <label for="hfToken">Access Token (hf_... से शुरू होने वाला कोड)</label>
-      <input type="password" id="hfToken" placeholder="hf_xxxxxxxxxxxxxxxxxxxxxxxx" />
-      <p class="small">आपका टोकन केवल आपके मोबाइल ब्राउज़र में सुरक्षित सेव रहेगा।</p>
-      <button type="button" onclick="saveToken()">चाबी (Token) सेव करें</button>
-      <div id="tokenStatus" class="status"></div>
+    <div id="fileBox" style="display:none;">
+      <label>फोन से फोटो चुनें</label>
+      <input type="file" id="imgUpload" accept="image/*" />
     </div>
 
-    <div class="card">
-      <h2>2. वीडियो का दृश्य (Prompt) और अवधि चुनें</h2>
-      <label for="modelSelect">AI विज़ुअल इंजन (100% मुफ़्त व चालू)</label>
-      <select id="modelSelect">
-        <option value="black-forest-labs/FLUX.1-schnell">FLUX.1 Schnell (सबसे तेज़ और HD क्वालिटी)</option>
-        <option value="stabilityai/stable-diffusion-xl-base-1.0">Stable Diffusion XL (सिनेमैटिक स्टाइल)</option>
-      </select>
+    <label>हिंदी वॉइसओवर (जो आवाज़ वीडियो पर बोलनी है)</label>
+    <textarea id="hindiText" rows="2" placeholder="हे पार्थ! तू केवल अपना कर्म कर, फल की चिंता मत कर।">हे पार्थ! तू केवल अपना कर्म कर, फल की चिंता मत कर।</textarea>
 
-      <label for="durationSelect">वीडियो की लंबाई</label>
-      <select id="durationSelect">
-        <option value="5">5 सेकंड (Zoom-In इफ़ेक्ट)</option>
-        <option value="8">8 सेकंड (Zoom-Out इफ़ेक्ट)</option>
-      </select>
+    <button id="createBtn" onclick="buildScene()">✨ 16:9 AI सीन और वीडियो चलाएँ</button>
+    <div id="logBox" class="status">✅ टूल पूरी तरह तैयार है! ऊपर बटन दबाकर तुरंत जांचें।</div>
 
-      <label for="promptInput">अंग्रेजी में दृश्य लिखें</label>
-      <textarea id="promptInput" rows="3" placeholder="A glowing vintage steam train arriving at a foggy night railway station, golden sparks and mist, dramatic cinematic angle, 4k"></textarea>
-
-      <button type="button" id="genBtn" onclick="generateSceneVideo()">✨ AI वीडियो बनाएँ</button>
-      <div id="genStatus" class="status"></div>
-      <canvas id="renderCanvas" width="1280" height="720" style="display:none;"></canvas>
-      <video id="outputVideo" controls playsinline></video>
-      <button type="button" id="downloadBtn" class="secondary-btn" style="display:none;" onclick="downloadVideo()">⬇️ वीडियो फोन में डाउनलोड करें</button>
+    <div id="stage" class="stage">
+      <img id="sceneImg" alt="AI Scene" />
+      <div id="capBox" class="caption"></div>
     </div>
+
+    <button id="replayBtn" class="btn-sec" style="display:none;" onclick="playAnimation()">▶️ दोबारा चलाएँ (Zoom + आवाज़)</button>
+    <button id="dlImgBtn" class="btn-sec" style="display:none;" onclick="downloadImage()">⬇️ यह 16:9 HD दृश्य फोन में सेव करें</button>
   </div>
 
   <script>
-    let currentVideoUrl = null;
+    let currentBlobUrl = "";
 
-    window.onload = function () {
-      const saved = localStorage.getItem("hf_api_token");
-      if (saved) {
-        document.getElementById("hfToken").value = saved;
-        showStatus("tokenStatus", "✅ आपकी API Key पहले से सेव है।");
-      }
-    };
-
-    function showStatus(id, msg, isError = false) {
-      const el = document.getElementById(id);
-      el.style.display = "block";
-      el.style.color = isError ? "#ff8a80" : "#a8e6cf";
-      el.innerText = msg;
+    function setLog(msg, isErr) {
+      const box = document.getElementById("logBox");
+      box.style.color = isErr ? "#ff8a80" : "#a8e6cf";
+      box.innerText = msg;
     }
 
-    function saveToken() {
-      const token = document.getElementById("hfToken").value.trim();
-      if (!token.startsWith("hf_")) {
-        showStatus("tokenStatus", "⚠️ कृपया सही टोकन डालें जो 'hf_' से शुरू होता है।", true);
-        return;
-      }
-      localStorage.setItem("hf_api_token", token);
-      showStatus("tokenStatus", "✅ API Key सुरक्षित रूप से सेव हो गई है!");
+    function toggleSrc() {
+      const m = document.getElementById("srcMode").value;
+      document.getElementById("aiBox").style.display = m === "ai" ? "block" : "none";
+      document.getElementById("fileBox").style.display = m === "file" ? "block" : "none";
     }
 
-    async function generateSceneVideo() {
-      const token = document.getElementById("hfToken").value.trim() || localStorage.getItem("hf_api_token");
-      const prompt = document.getElementById("promptInput").value.trim();
-      const model = document.getElementById("modelSelect").value;
-      const durationSec = parseInt(document.getElementById("durationSelect").value, 10);
-      const btn = document.getElementById("genBtn");
-      const videoEl = document.getElementById("outputVideo");
-      const dlBtn = document.getElementById("downloadBtn");
-
-      if (!token || !token.startsWith("hf_")) {
-        showStatus("genStatus", "⚠️ पहले ऊपर बॉक्स में अपनी Hugging Face API Key (hf_...) डालकर सेव करें।", true);
-        return;
-      }
-      if (!prompt) {
-        showStatus("genStatus", "⚠️ कृपया वीडियो बनाने के लिए कोई दृश्य (Prompt) लिखें।", true);
-        return;
-      }
-
+    async function buildScene() {
+      const btn = document.getElementById("createBtn");
+      const mode = document.getElementById("srcMode").value;
       btn.disabled = true;
-      btn.innerText = "⏳ AI दृश्य बना रहा है...";
-      videoEl.style.display = "none";
-      dlBtn.style.display = "none";
-      showStatus("genStatus", "1/2: AI सर्वर से हाई-क्वालिटी दृश्य तैयार किया जा रहा है (10–20 सेकंड)...");
+      btn.innerText = "⏳ तैयार हो रहा है...";
 
       try {
-        const response = await fetch(`https://router.huggingface.co/hf-inference/models/${model}`, {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            inputs: prompt,
-            parameters: { width: 1280, height: 720 }
-          })
-        });
-
-        if (!response.ok) {
-          const errText = await response.text();
-          throw new Error(`सर्वर संदेश (${response.status}): ${errText.slice(0, 140)}`);
-        }
-
-        const imageBlob = await response.blob();
-        const img = await loadImage(URL.createObjectURL(imageBlob));
-
-        showStatus("genStatus", `2/2: दृश्य को ${durationSec} सेकंड के 16:9 वीडियो में बदला जा रहा है...`);
-        btn.innerText = "🎬 वीडियो रेंडर हो रहा है...";
-
-        const videoBlob = await renderMotionVideo(img, durationSec);
-        if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
-        currentVideoUrl = URL.createObjectURL(videoBlob);
-
-        videoEl.src = currentVideoUrl;
-        videoEl.style.display = "block";
-        dlBtn.style.display = "block";
-        showStatus("genStatus", "🎉 आपका 16:9 AI वीडियो तैयार है! नीचे चलाकर देखें या डाउनलोड करें।");
-      } catch (err) {
-        showStatus("genStatus", "❌ त्रुटि: " + err.message, true);
-      } finally {
-        btn.disabled = false;
-        btn.innerText = "✨ AI वीडियो बनाएँ";
-      }
-    }
-
-    function loadImage(url) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-        img.onerror = () => reject(new Error("AI इमेज लोड नहीं हो सकी।"));
-        img.src = url;
-      });
-    }
-
-    function renderMotionVideo(img, durationSec) {
-      return new Promise((resolve, reject) => {
-        const canvas = document.getElementById("renderCanvas");
-        const ctx = canvas.getContext("2d");
-        const fps = 30;
-        const totalFrames = durationSec * fps;
-        const stream = canvas.captureStream(fps);
-        const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-          ? "video/webm;codecs=vp9"
-          : "video/webm";
-        const recorder = new MediaRecorder(stream, { mimeType });
-        const chunks = [];
-
-        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-        recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
-        recorder.onerror = (e) => reject(e.error || new Error("वीडियो रिकॉर्डिंग विफल रही।"));
-
-        recorder.start();
-        let frame = 0;
-
-        function drawFrame() {
-          if (frame >= totalFrames) {
-            recorder.stop();
-            return;
-          }
-          const progress = frame / totalFrames;
-          const scale = durationSec === 5 ? (1 + progress * 0.14) : (1.14 - progress * 0.14);
-          const w = canvas.width * scale;
-          const h = canvas.height * scale;
-          const x = (canvas.width - w) / 2;
-          const y = (canvas.height - h) / 2;
-
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, x, y, w, h);
-          frame++;
-          setTimeout(drawFrame, 1000 / fps);
-        }
-        drawFrame();
-      });
-    }
-
-    function downloadVideo() {
-      if (!currentVideoUrl) return;
-      const a = document.createElement("a");
-      a.href = currentVideoUrl;
-      a.download = "ai-scene-video-" + Date.now() + ".webm";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-    }
-  </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Video Maker Studio</title>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #07130f; color: #f4f7f5; padding: 16px; }
-    .container { max-width: 720px; margin: 0 auto; }
-    .header {
-      background: linear-gradient(135deg, #0d3b2e, #164e3f);
-      border: 1px solid #d4af37;
-      border-radius: 16px;
-      padding: 18px;
-      text-align: center;
-      margin-bottom: 16px;
-    }
-    .header h1 { margin: 0 0 6px; color: #ffd700; font-size: 24px; }
-    .header p { margin: 0; color: #cde3da; font-size: 14px; }
-    .card {
-      background: #0e1f1a;
-      border: 1px solid #244a3e;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .card h2 { margin: 0 0 10px; font-size: 18px; color: #ffd700; }
-    label { display: block; font-size: 13px; color: #b7d1c7; margin-bottom: 6px; }
-    input, textarea, select {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid #2e5d4e;
-      background: #07130f;
-      color: #ffffff;
-      font-size: 15px;
-      margin-bottom: 12px;
-    }
-    button {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #d4af37, #f5ce42);
-      color: #07130f;
-      font-weight: 700;
-      font-size: 16px;
-      cursor: pointer;
-    }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .secondary-btn {
-      background: #1a3c32;
-      color: #ffd700;
-      border: 1px solid #d4af37;
-      margin-top: 8px;
-    }
-    .status {
-      margin-top: 12px;
-      padding: 10px;
-      border-radius: 8px;
-      background: #07130f;
-      border: 1px solid #244a3e;
-      font-size: 14px;
-      color: #a8e6cf;
-      display: none;
-    }
-    video, canvas {
-      width: 100%;
-      border-radius: 12px;
-      margin-top: 14px;
-      border: 1px solid #d4af37;
-      background: #000;
-    }
-    video { display: none; }
-    .small { font-size: 12px; color: #9ab8ad; margin-top: -6px; margin-bottom: 10px; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="header">
-      <h1>🎬 AI Video Maker Studio</h1>
-      <p>100% चालू AI इंजन और 16:9 YouTube वीडियो मेकर</p>
-    </div>
-
-    <div class="card">
-      <h2>1. अपनी Hugging Face API Key (वैकल्पिक)</h2>
-      <label for="hfToken">Access Token (hf_... से शुरू होने वाला कोड)</label>
-      <input type="password" id="hfToken" placeholder="hf_xxxxxxxxxxxxxxxxxxxxxxxx" />
-      <button type="button" onclick="saveToken()">चाबी (Token) सेव करें</button>
-      <div id="tokenStatus" class="status"></div>
-    </div>
-
-    <div class="card">
-      <h2>2. वीडियो बनाने का तरीका चुनें</h2>
-      <label for="modeSelect">मोड चुनें</label>
-      <select id="modeSelect" onchange="toggleMode()">
-        <option value="ai">AI से दृश्य बनाकर वीडियो तैयार करें (Auto-Engine)</option>
-        <option value="photo">अपनी गैलरी की फोटो से तुरंत 16:9 वीडियो बनाएँ (बिना किसी एरर के)</option>
-      </select>
-
-      <div id="aiBox">
-        <label for="promptInput">अंग्रेजी में दृश्य लिखें</label>
-        <textarea id="promptInput" rows="3" placeholder="A glowing vintage steam train arriving at a foggy night railway station, golden sparks and mist, dramatic cinematic angle, 4k"></textarea>
-      </div>
-
-      <div id="photoBox" style="display:none;">
-        <label for="imageFile">अपने फोन से फोटो चुनें</label>
-        <input type="file" id="imageFile" accept="image/*" />
-      </div>
-
-      <label for="durationSelect">वीडियो की लंबाई और इफ़ेक्ट</label>
-      <select id="durationSelect">
-        <option value="5">5 सेकंड (Zoom-In इफ़ेक्ट)</option>
-        <option value="8">8 सेकंड (Zoom-Out इफ़ेक्ट)</option>
-      </select>
-
-      <button type="button" id="genBtn" onclick="startVideoCreation()">✨ 16:9 वीडियो बनाएँ</button>
-      <div id="genStatus" class="status"></div>
-      <canvas id="renderCanvas" width="1280" height="720" style="display:none;"></canvas>
-      <video id="outputVideo" controls playsinline></video>
-      <button type="button" id="downloadBtn" class="secondary-btn" style="display:none;" onclick="downloadVideo()">⬇️ वीडियो फोन में डाउनलोड करें</button>
-    </div>
-  </div>
-
-  <script>
-    let currentVideoUrl = null;
-
-    window.onload = function () {
-      const saved = localStorage.getItem("hf_api_token");
-      if (saved) {
-        document.getElementById("hfToken").value = saved;
-        showStatus("tokenStatus", "✅ आपकी API Key पहले से सेव है।");
-      }
-    };
-
-    function toggleMode() {
-      const mode = document.getElementById("modeSelect").value;
-      document.getElementById("aiBox").style.display = mode === "ai" ? "block" : "none";
-      document.getElementById("photoBox").style.display = mode === "photo" ? "block" : "none";
-    }
-
-    function showStatus(id, msg, isError = false) {
-      const el = document.getElementById(id);
-      el.style.display = "block";
-      el.style.color = isError ? "#ff8a80" : "#a8e6cf";
-      el.innerText = msg;
-    }
-
-    function saveToken() {
-      const token = document.getElementById("hfToken").value.trim();
-      if (!token.startsWith("hf_")) {
-        showStatus("tokenStatus", "⚠️ कृपया सही टोकन डालें जो 'hf_' से शुरू होता है।", true);
-        return;
-      }
-      localStorage.setItem("hf_api_token", token);
-      showStatus("tokenStatus", "✅ API Key सुरक्षित रूप से सेव हो गई है!");
-    }
-
-    async function fetchAiImage(prompt, token) {
-      const models = [
-        "black-forest-labs/FLUX.1-dev",
-        "stabilityai/stable-diffusion-xl-base-1.0",
-        "ByteDance/SDXL-Lightning"
-      ];
-
-      if (token && token.startsWith("hf_")) {
-        for (const model of models) {
-          try {
-            const res = await fetch(`https://router.huggingface.co/hf-inference/models/${model}`, {
-              method: "POST",
-              headers: {
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": "application/json"
-              },
-              body: JSON.stringify({ inputs: prompt })
-            });
-            if (res.ok) {
-              const blob = await res.blob();
-              return URL.createObjectURL(blob);
-            }
-          } catch (e) {}
-        }
-      }
-
-      // 100% Free Backup AI Image Engine (No 410 Error)
-      const seed = Math.floor(Math.random() * 100000);
-      const fallbackUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1280&height=720&nologo=true&seed=${seed}`;
-      const fallbackRes = await fetch(fallbackUrl);
-      if (!fallbackRes.ok) throw new Error("AI इमेज सर्वर अभी व्यस्त है, कृपया पुनः प्रयास करें।");
-      const fallbackBlob = await fallbackRes.blob();
-      return URL.createObjectURL(fallbackBlob);
-    }
-
-    async function startVideoCreation() {
-      const mode = document.getElementById("modeSelect").value;
-      const token = document.getElementById("hfToken").value.trim() || localStorage.getItem("hf_api_token");
-      const prompt = document.getElementById("promptInput").value.trim();
-      const durationSec = parseInt(document.getElementById("durationSelect").value, 10);
-      const btn = document.getElementById("genBtn");
-      const videoEl = document.getElementById("outputVideo");
-      const dlBtn = document.getElementById("downloadBtn");
-
-      btn.disabled = true;
-      videoEl.style.display = "none";
-      dlBtn.style.display = "none";
-
-      try {
-        let imageUrl = "";
         if (mode === "ai") {
-          if (!prompt) {
-            throw new Error("कृपया वीडियो बनाने के लिए ऊपर बॉक्स में कोई दृश्य (Prompt) लिखें।");
-          }
-          btn.innerText = "⏳ AI दृश्य तैयार कर रहा है...";
-          showStatus("genStatus", "1/2: AI इंजन से 16:9 HD दृश्य बनाया जा रहा है (10–20 सेकंड)...");
-          imageUrl = await fetchAiImage(prompt, token);
+          const p = document.getElementById("prompt").value.trim();
+          if (!p) throw new Error("कृपया दृश्य (Prompt) बॉक्स में कुछ लिखें।");
+          setLog("AI से 16:9 HD दृश्य बन रहा है (10–15 सेकंड रुकें)...");
+          const seed = Math.floor(Math.random() * 999999);
+          const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(p) + "?width=1280&height=720&nologo=true&seed=" + seed;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error("AI सर्वर व्यस्त है, कृपया दोबारा बटन दबाएँ।");
+          const blob = await res.blob();
+          if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+          currentBlobUrl = URL.createObjectURL(blob);
         } else {
-          const fileInput = document.getElementById("imageFile");
-          if (!fileInput.files || !fileInput.files[0]) {
-            throw new Error("कृपया पहले अपने फोन से एक फोटो चुनें।");
-          }
-          imageUrl = URL.createObjectURL(fileInput.files[0]);
+          const file = document.getElementById("imgUpload").files[0];
+          if (!file) throw new Error("कृपया फोन से एक फोटो चुनें।");
+          if (currentBlobUrl) URL.revokeObjectURL(currentBlobUrl);
+          currentBlobUrl = URL.createObjectURL(file);
         }
 
-        const img = await loadImage(imageUrl);
-        showStatus("genStatus", `2/2: दृश्य को ${durationSec} सेकंड के 16:9 वीडियो में बदला जा रहा है...`);
-        btn.innerText = "🎬 वीडियो रेंडर हो रहा है...";
-
-        const videoBlob = await renderMotionVideo(img, durationSec);
-        if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
-        currentVideoUrl = URL.createObjectURL(videoBlob);
-
-        videoEl.src = currentVideoUrl;
-        videoEl.style.display = "block";
-        dlBtn.style.display = "block";
-        showStatus("genStatus", "🎉 आपका 16:9 वीडियो तैयार है! नीचे चलाकर देखें या डाउनलोड करें।");
+        const img = document.getElementById("sceneImg");
+        img.onload = () => {
+          document.getElementById("stage").style.display = "block";
+          document.getElementById("replayBtn").style.display = "block";
+          document.getElementById("dlImgBtn").style.display = "block";
+          setLog("🎉 आपका 16:9 दृश्य तैयार है और चल रहा है!");
+          playAnimation();
+          btn.disabled = false;
+          btn.innerText = "✨ 16:9 AI सीन और वीडियो चलाएँ";
+        };
+        img.src = currentBlobUrl;
       } catch (err) {
-        showStatus("genStatus", "❌ त्रुटि: " + err.message, true);
-      } finally {
+        setLog("❌ " + err.message, true);
         btn.disabled = false;
-        btn.innerText = "✨ 16:9 वीडियो बनाएँ";
+        btn.innerText = "✨ 16:9 AI सीन और वीडियो चलाएँ";
       }
     }
 
-    function loadImage(url) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-        img.onerror = () => reject(new Error("इमेज लोड नहीं हो सकी।"));
-        img.src = url;
-      });
+    function playAnimation() {
+      const stage = document.getElementById("stage");
+      const text = document.getElementById("hindiText").value.trim();
+      document.getElementById("capBox").innerText = text;
+      stage.classList.remove("playing");
+      void stage.offsetWidth;
+      stage.classList.add("playing");
+
+      if ("speechSynthesis" in window && text) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "hi-IN";
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      }
     }
 
-    function renderMotionVideo(img, durationSec) {
-      return new Promise((resolve, reject) => {
-        const canvas = document.getElementById("renderCanvas");
-        const ctx = canvas.getContext("2d");
-        const fps = 30;
-        const totalFrames = durationSec * fps;
-        const stream = canvas.captureStream(fps);
-        const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
-          ? "video/webm;codecs=vp9"
-          : "video/webm";
-        const recorder = new MediaRecorder(stream, { mimeType });
-        const chunks = [];
-
-        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-        recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
-        recorder.onerror = (e) => reject(e.error || new Error("वीडियो रिकॉर्डिंग विफल रही।"));
-
-        recorder.start();
-        let frame = 0;
-
-        function drawFrame() {
-          if (frame >= totalFrames) {
-            recorder.stop();
-            return;
-          }
-          const progress = frame / totalFrames;
-          const scale = durationSec === 5 ? (1 + progress * 0.14) : (1.14 - progress * 0.14);
-          const w = canvas.width * scale;
-          const h = canvas.height * scale;
-          const x = (canvas.width - w) / 2;
-          const y = (canvas.height - h) / 2;
-
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, x, y, w, h);
-          frame++;
-          setTimeout(drawFrame, 1000 / fps);
-        }
-        drawFrame();
-      });
-    }
-
-    function downloadVideo() {
-      if (!currentVideoUrl) return;
+    function downloadImage() {
+      if (!currentBlobUrl) return;
       const a = document.createElement("a");
-      a.href = currentVideoUrl;
-      a.download = "ai-scene-video-" + Date.now() + ".webm";
+      a.href = currentBlobUrl;
+      a.download = "ai-scene-16x9-" + Date.now() + ".jpg";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -578,4 +149,3 @@
   </script>
 </body>
 </html>
-
