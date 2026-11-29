@@ -294,3 +294,312 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Maker Pro - Sonu Gupta</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0; padding: 16px;
+      background: linear-gradient(135deg, #0b0f19 0%, #1a103c 100%);
+      color: #ffffff; min-height: 100vh;
+    }
+    .container {
+      max-width: 720px; margin: 0 auto;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px; padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    h1 {
+      text-align: center; font-size: 1.6rem; margin-top: 0;
+      background: linear-gradient(90deg, #00f2fe, #f9d423);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .subtitle { text-align: center; color: #b8c1ec; font-size: 0.9rem; margin-bottom: 20px; }
+    label { display: block; margin: 12px 0 6px; font-weight: 600; color: #ffd166; font-size: 0.95rem; }
+    input, select, textarea {
+      width: 100%; padding: 12px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #12182b; color: #fff; font-size: 0.95rem;
+    }
+    textarea { resize: vertical; min-height: 85px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 140px; }
+    button {
+      width: 100%; padding: 14px; margin-top: 16px;
+      border: none; border-radius: 10px; font-size: 1rem; font-weight: bold;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #ff512f, #f09819);
+      color: #fff; box-shadow: 0 4px 15px rgba(240, 152, 25, 0.4);
+    }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-download {
+      background: linear-gradient(90deg, #00b09b, #96c93d);
+      color: #0b0f19; display: none;
+    }
+    .status {
+      margin-top: 14px; padding: 12px; border-radius: 8px;
+      background: rgba(0, 242, 254, 0.1); border-left: 4px solid #00f2fe;
+      font-size: 0.9rem; display: none;
+    }
+    .preview-box {
+      margin-top: 18px; text-align: center;
+      background: #070a12; padding: 12px; border-radius: 12px;
+      border: 1px dashed rgba(255,255,255,0.2);
+    }
+    canvas, video { max-width: 100%; border-radius: 10px; display: none; margin: 0 auto; }
+    .tip { font-size: 0.8rem; color: #94a3b8; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎬 AI Video Maker Pro</h1>
+    <p class="subtitle">Free Multi-Server AI Video & Hindi Subtitle Engine</p>
+
+    <div class="row">
+      <div class="col">
+        <label for="providerSelect">1. फ्री AI सर्वर चुनें (API Provider)</label>
+        <select id="providerSelect" onchange="toggleTokenBox()">
+          <option value="pollinations_flux">Pollinations AI - FLUX (फ्री, बिना टोकन)</option>
+          <option value="pollinations_turbo">Pollinations AI - Turbo (सुपर फास्ट, बिना टोकन)</option>
+          <option value="hf_sdxl">Hugging Face - SDXL 1.0 (टोकन आवश्यक)</option>
+        </select>
+      </div>
+      <div class="col">
+        <label for="aspectRatio">2. वीडियो साइज (Format)</label>
+        <select id="aspectRatio">
+          <option value="9:16">Reels / Shorts (9:16 Portrait)</option>
+          <option value="16:9">YouTube (16:9 Landscape)</option>
+          <option value="1:1">Pocket FM / Post (1:1 Square)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="tokenSection" style="display: none;">
+      <label for="hfToken">Hugging Face Access Token (hf_...)</label>
+      <input type="password" id="hfToken" placeholder="अपना hf_xxxxxxxx टोकन यहाँ पेस्ट करें" />
+      <div class="tip">Pollinations AI चुनने पर किसी टोकन की ज़रूरत नहीं है।</div>
+    </div>
+
+    <label for="promptInput">3. विज़ुअल प्रॉम्प्ट (अंग्रेजी में लिखें)</label>
+    <textarea id="promptInput" placeholder="Example: Cinematic Indian mythological warrior standing on a golden chariot in space, glowing aura, 8k ultra detailed"></textarea>
+
+    <label for="subtitleInput">4. वीडियो पर दिखने वाली हिंदी लाइन / वॉइस (वैकल्पिक)</label>
+    <input type="text" id="subtitleInput" placeholder="उदाहरण: सनातन कालचक्र का महासंग्राम प्रारंभ हो चुका है..." />
+
+    <div class="row">
+      <div class="col">
+        <label for="durationSelect">5. वीडियो की लंबाई</label>
+        <select id="durationSelect">
+          <option value="5">5 सेकंड</option>
+          <option value="8">8 सेकंड</option>
+          <option value="10">10 सेकंड</option>
+        </select>
+      </div>
+      <div class="col">
+        <label for="motionSelect">6. कैमरा मोशन इफेक्ट</label>
+        <select id="motionSelect">
+          <option value="zoomIn">Smooth Zoom In (धीरे पास आना)</option>
+          <option value="zoomOut">Smooth Zoom Out (दूर जाना)</option>
+          <option value="panRight">Cinematic Pan (बाएं से दाएं)</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="generateBtn" class="btn-primary" onclick="startGeneration()">✨ AI वीडियो तैयार करें</button>
+
+    <div id="statusBox" class="status"></div>
+
+    <div class="preview-box">
+      <canvas id="renderCanvas"></canvas>
+      <video id="outputVideo" controls playsinline></video>
+      <a id="downloadLink" download="ai-video-pro.webm">
+        <button class="btn-download" id="downloadBtn">⬇️ वीडियो डाउनलोड करें (.webm)</button>
+      </a>
+    </div>
+  </div>
+
+  <script>
+    window.onload = () => {
+      const savedToken = localStorage.getItem("hf_saved_token");
+      if (savedToken) document.getElementById("hfToken").value = savedToken;
+      toggleTokenBox();
+    };
+
+    function toggleTokenBox() {
+      const provider = document.getElementById("providerSelect").value;
+      document.getElementById("tokenSection").style.display = provider.startsWith("hf_") ? "block" : "none";
+    }
+
+    function showStatus(msg, isError = false) {
+      const box = document.getElementById("statusBox");
+      box.style.display = "block";
+      box.style.borderLeftColor = isError ? "#ff4d4d" : "#00f2fe";
+      box.style.background = isError ? "rgba(255,77,77,0.15)" : "rgba(0,242,254,0.1)";
+      box.innerHTML = msg;
+    }
+
+    async function startGeneration() {
+      const provider = document.getElementById("providerSelect").value;
+      const token = document.getElementById("hfToken").value.trim();
+      const prompt = document.getElementById("promptInput").value.trim();
+      const subtitle = document.getElementById("subtitleInput").value.trim();
+      const ratio = document.getElementById("aspectRatio").value;
+      const duration = parseInt(document.getElementById("durationSelect").value);
+      const motion = document.getElementById("motionSelect").value;
+
+      if (!prompt) {
+        showStatus("⚠️ कृपया वीडियो दृश्य के लिए अंग्रेजी में प्रॉम्प्ट लिखें।", true);
+        return;
+      }
+      if (provider.startsWith("hf_") && (!token || !token.startsWith("hf_"))) {
+        showStatus("⚠️ Hugging Face चुनने पर सही Token (hf_...) दर्ज करना ज़रूरी है।", true);
+        return;
+      }
+
+      if (token) localStorage.setItem("hf_saved_token", token);
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      document.getElementById("outputVideo").style.display = "none";
+      document.getElementById("downloadBtn").style.display = "none";
+
+      let width = 540, height = 960;
+      if (ratio === "16:9") { width = 960; height = 540; }
+      else if (ratio === "1:1") { width = 720; height = 720; }
+
+      try {
+        showStatus("⏳ फ्री AI सर्वर से हाई-क्वालिटी सीन तैयार किया जा रहा है (5-15 सेकंड)...");
+        let blob;
+
+        if (provider.startsWith("pollinations")) {
+          const modelName = provider === "pollinations_turbo" ? "turbo" : "flux";
+          const seed = Math.floor(Math.random() * 1000000);
+          const encodedPrompt = encodeURIComponent(prompt);
+          const url = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=${width}&height=${height}&model=${modelName}&seed=${seed}&nologo=true`;
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`Pollinations सर्वर व्यस्त है (${response.status}), कृपया पुनः प्रयास करें।`);
+          blob = await response.blob();
+        } else {
+          const response = await fetch("https://router.huggingface.co/hf-inference/models/stabilityai/stable-diffusion-xl-base-1.0", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ inputs: prompt, parameters: { width, height } })
+          });
+          if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`HF त्रुटि (${response.status}): ${errText.slice(0, 100)}`);
+          }
+          blob = await response.blob();
+        }
+
+        const imgUrl = URL.createObjectURL(blob);
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.src = imgUrl;
+        await new Promise((res, rej) => {
+          img.onload = res;
+          img.onerror = () => rej(new Error("इमेज लोड नहीं हो सकी, कृपया दोबारा बटन दबाएं।"));
+        });
+
+        showStatus("🎬 सीन तैयार है! अब मोशन इफेक्ट और सबटाइटल्स रेंडर हो रहे हैं...");
+
+        if (subtitle && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(subtitle);
+          utter.lang = "hi-IN";
+          utter.rate = 0.95;
+          window.speechSynthesis.speak(utter);
+        }
+
+        await renderMotionVideo(img, width, height, duration, motion, subtitle);
+        showStatus("✅ आपका AI वीडियो तैयार है! नीचे देखें और डाउनलोड करें।");
+      } catch (err) {
+        showStatus(`❌ ${err.message}`, true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderMotionVideo(img, width, height, durationSec, motion, subtitle) {
+      return new Promise((resolve) => {
+        const canvas = document.getElementById("renderCanvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.style.display = "block";
+        const ctx = canvas.getContext("2d");
+
+        const fps = 30;
+        const totalFrames = durationSec * fps;
+        const stream = canvas.captureStream(fps);
+        const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+        const chunks = [];
+
+        recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const videoBlob = new Blob(chunks, { type: "video/webm" });
+          const videoUrl = URL.createObjectURL(videoBlob);
+          const videoEl = document.getElementById("outputVideo");
+          videoEl.src = videoUrl;
+          videoEl.style.display = "block";
+          canvas.style.display = "none";
+
+          const dlLink = document.getElementById("downloadLink");
+          dlLink.href = videoUrl;
+          document.getElementById("downloadBtn").style.display = "block";
+          resolve();
+        };
+
+        recorder.start();
+        let frame = 0;
+
+        const interval = setInterval(() => {
+          const progress = frame / totalFrames;
+          ctx.clearRect(0, 0, width, height);
+
+          let scale = 1.0, offsetX = 0, offsetY = 0;
+          if (motion === "zoomIn") scale = 1.0 + progress * 0.18;
+          else if (motion === "zoomOut") scale = 1.18 - progress * 0.18;
+          else if (motion === "panRight") {
+            scale = 1.15;
+            offsetX = -progress * (width * 0.12);
+          }
+
+          const drawW = width * scale;
+          const drawH = height * scale;
+          const drawX = (width - drawW) / 2 + offsetX;
+          const drawY = (height - drawH) / 2 + offsetY;
+
+          ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+          if (subtitle) {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+            const barHeight = Math.max(55, height * 0.12);
+            ctx.fillRect(0, height - barHeight - 15, width, barHeight);
+
+            ctx.fillStyle = "#ffd166";
+            ctx.font = `bold ${Math.max(18, Math.floor(width * 0.032))}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(subtitle, width / 2, height - barHeight / 2 - 15, width - 30);
+          }
+
+          frame++;
+          if (frame > totalFrames) {
+            clearInterval(interval);
+            recorder.stop();
+          }
+        }, 1000 / fps);
+      });
+    }
+  </script>
+</body>
+</html>
