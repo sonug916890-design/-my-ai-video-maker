@@ -3,276 +3,440 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>स्प्रिंग वैली एडवेंचर - फ़ार्म और साम्राज्य</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0d3b2e" />
+  <title>स्प्रिंग वैली: शाही एडवेंचर</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
-    body { margin: 0; background: #132a1e; color: #fff; padding: 10px; }
-    .top-bar {
-      max-width: 720px; margin: 0 auto 10px;
-      background: linear-gradient(135deg, #0d3b2e, #1a5443);
-      border: 2px solid #ffd700; border-radius: 14px; padding: 10px 12px;
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1a472a; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* ऊपर का गेम HUD बार */
+    .hud-top {
+      position: fixed; top: 8px; left: 8px; right: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      pointer-events: none; z-index: 10;
     }
-    .stat-pill {
-      background: #071812; border: 1px solid #d4af37; border-radius: 99px;
-      padding: 6px 12px; font-weight: 800; font-size: 14px; color: #ffd700;
-      display: flex; align-items: center; gap: 5px;
+    .hud-group { display: flex; gap: 6px; align-items: center; pointer-events: auto; flex-wrap: wrap; }
+    .pill {
+      background: rgba(10, 28, 20, 0.88); border: 2px solid #ffd700;
+      color: #ffd700; border-radius: 99px; padding: 5px 11px;
+      font-weight: 900; font-size: 13px; box-shadow: 0 3px 8px rgba(0,0,0,0.4);
     }
-    .unlimited-btn {
-      background: linear-gradient(135deg, #ff9800, #ffd700);
-      color: #071812; border: none; border-radius: 99px;
-      padding: 7px 14px; font-weight: 900; font-size: 13px; cursor: pointer;
-      box-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
+    .btn-gold {
+      background: linear-gradient(135deg, #ff9800, #ffd700); color: #0a1c14;
+      border: 2px solid #fff; border-radius: 99px; padding: 5px 12px;
+      font-weight: 900; font-size: 12px; cursor: pointer;
     }
-    .unlimited-btn:active { transform: scale(0.96); }
-    .panel {
-      max-width: 720px; margin: 0 auto 10px;
-      background: #0e2219; border: 1px solid #2e634d; border-radius: 14px; padding: 12px;
+    .btn-icon {
+      background: rgba(10, 28, 20, 0.9); color: #ffd700;
+      border: 2px solid #ffd700; border-radius: 99px; padding: 5px 10px;
+      font-weight: 800; font-size: 12px; cursor: pointer;
     }
-    .panel h2 { margin: 0 0 8px; font-size: 16px; color: #ffd700; display: flex; justify-content: space-between; }
-    .grid {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+
+    /* नीचे का कंट्रोल बार */
+    .hud-bottom {
+      position: fixed; bottom: 10px; left: 10px; right: 10px;
+      display: flex; flex-direction: column; gap: 6px; align-items: center;
+      pointer-events: none; z-index: 10;
     }
-    .tile {
-      aspect-ratio: 1/1; background: #1e4633; border: 2px solid #357557;
-      border-radius: 12px; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; cursor: pointer;
-      position: relative; transition: transform 0.12s, background 0.2s;
-      padding: 4px; text-align: center;
+    .toast {
+      background: rgba(8, 22, 16, 0.9); border: 1px solid #ffd700;
+      color: #e8f5e9; padding: 6px 14px; border-radius: 99px;
+      font-size: 12.5px; font-weight: 700; text-align: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.4);
     }
-    .tile:active { transform: scale(0.93); }
-    .tile.cleared { background: #265940; border-color: #4ea178; }
-    .tile.built { background: #2d4a22; border-color: #ffd700; }
-    .emoji { font-size: 28px; line-height: 1.1; }
-    .tile-label { font-size: 11px; font-weight: 700; color: #e2f5ec; margin-top: 3px; }
-    .cost-tag {
-      position: absolute; bottom: 3px; background: rgba(0,0,0,0.75);
-      color: #ffd700; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px;
+    .dock {
+      display: flex; gap: 8px; pointer-events: auto;
+      background: rgba(10, 28, 20, 0.92); border: 2px solid #d4af37;
+      padding: 7px 10px; border-radius: 16px;
     }
-    .shop-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .shop-btn {
-      background: #163b2b; border: 1px solid #d4af37; color: #fff;
-      border-radius: 10px; padding: 8px 6px; text-align: center; cursor: pointer;
-      font-size: 12px; font-weight: 700;
+    .dock-btn {
+      background: #174734; color: #fff; border: 1.5px solid #4ea178;
+      border-radius: 11px; padding: 7px 11px; font-size: 12px; font-weight: 800;
+      cursor: pointer; text-align: center;
     }
-    .shop-btn.active { background: #ffd700; color: #071812; }
-    .log-bar {
-      max-width: 720px; margin: 0 auto 10px; background: #071812;
-      border: 1px solid #2e634d; border-radius: 10px; padding: 9px 12px;
-      font-size: 13px; color: #a8e6cf; text-align: center; font-weight: 600;
-    }
-    .action-row { display: flex; gap: 8px; margin-top: 8px; }
-    .mini-btn {
-      flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #ffd700;
-      background: #164e3f; color: #ffd700; font-weight: 700; font-size: 13px; cursor: pointer;
-    }
+    .dock-btn.active { background: #ffd700; color: #0a1c14; border-color: #fff; }
   </style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <div class="stat-pill">⭐ लेवल <span id="lvlVal">1</span></div>
-    <div class="stat-pill">⚡ <span id="energyVal">100</span></div>
-    <div class="stat-pill">🪙 <span id="coinVal">500</span></div>
-    <button class="unlimited-btn" onclick="activateUnlimited()">♾️ अनलिमिटेड करें</button>
-  </div>
-
-  <div id="msgBar" class="log-bar">🌿 घास, पेड़ या संदूक पर टैप करके साफ़ करें और खजाना जीतें!</div>
-
-  <div class="panel">
-    <h2><span>🗺️ आपकी घाटी का नक्शा (टैप करके खेलें)</span> <span style="font-size:12px; color:#a8e6cf;" id="xpText">XP: 0/100</span></h2>
-    <div class="grid" id="mapGrid"></div>
-    <div class="action-row">
-      <button class="mini-btn" onclick="spawnNewExplore()">🔄 नए जंगल और संदूक लाएं</button>
-      <button class="mini-btn" onclick="collectAllReady()">🌾 तैयार फसलें काटें (+कॉइन)</button>
+  <div class="hud-top">
+    <div class="hud-group">
+      <div class="pill">⭐ Lv <span id="lvl">1</span></div>
+      <div class="pill">⚡ <span id="eng">250</span></div>
+      <div class="pill">🪙 <span id="coin">1500</span></div>
+    </div>
+    <div class="hud-group">
+      <button class="btn-icon" id="musicBtn" onclick="toggleMusic()">🔇 म्यूजिक</button>
+      <button class="btn-gold" onclick="setUnlimited()">♾️ अनलिमिटेड</button>
     </div>
   </div>
 
-  <div class="panel">
-    <h2>🏗️ खाली ज़मीन पर निर्माण या खेती चुनें (पहले चुनें, फिर खाली प्लॉट पर टैप करें)</h2>
-    <div class="shop-row">
-      <div class="shop-btn active" id="tool-wheat" onclick="selectTool('wheat')">🌽 सुनहरी फसल<br><span style="color:#ffd700;">50 🪙 → +200 🪙</span></div>
-      <div class="shop-btn" id="tool-house" onclick="selectTool('house')">🏡 शाही घर<br><span style="color:#ffd700;">300 🪙 (+50 XP)</span></div>
-      <div class="shop-btn" id="tool-palace" onclick="selectTool('palace')">🏰 स्वर्ण महल<br><span style="color:#ffd700;">1000 🪙 (+200 XP)</span></div>
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="hud-bottom">
+    <div class="toast" id="toastMsg">🌿 मैदान में किसी भी पेड़, चट्टान या संदूक पर टैप करें — आपका हीरो चलकर उसे खोलेगा!</div>
+    <div class="dock">
+      <button class="dock-btn active" id="mode-explore" onclick="setMode('explore')">🪓 खोजें/साफ़ करें</button>
+      <button class="dock-btn" id="mode-farm" onclick="setMode('farm')">🌾 फसल लगाएं (50🪙)</button>
+      <button class="dock-btn" id="mode-palace" onclick="setMode('palace')">🏰 महल बनाएं (500🪙)</button>
+      <button class="dock-btn" onclick="spawnMore()">🔄 नए खजाने</button>
     </div>
   </div>
 
   <script>
-    const defaultState = {
-      level: 1,
-      xp: 0,
-      energy: 150,
-      coins: 1000,
-      selectedTool: "wheat",
-      tiles: []
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    let W = window.innerWidth, H = window.innerHeight;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // --- ऑडियो इंजन ---
+    let audioCtx = null, musicOn = false, musicTimer = null;
+    function beep(freq, type = "sine", dur = 0.14, vol = 0.1) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toggleMusic() {
+      const btn = document.getElementById("musicBtn");
+      if (musicOn) {
+        musicOn = false; clearInterval(musicTimer); btn.innerText = "🔇 म्यूजिक";
+      } else {
+        musicOn = true; btn.innerText = "🎵 म्यूजिक ON";
+        const notes = [261.6, 329.6, 392.0, 523.2, 392.0, 329.6, 293.6, 392.0];
+        let i = 0;
+        musicTimer = setInterval(() => { if (musicOn) beep(notes[i++ % notes.length], "sine", 0.5, 0.04); }, 600);
+      }
+    }
+
+    // --- गेम स्टेट ---
+    let state = JSON.parse(localStorage.getItem("sv_canvas_save")) || {
+      level: 1, xp: 0, energy: 250, coins: 1500, mode: "explore", objects: []
     };
 
-    const obstacleTypes = [
-      { type: "grass", emoji: "🌿", name: "घास", cost: 5, rewardCoins: 25, xp: 10 },
-      { type: "bush", emoji: "🌺", name: "फूल झाड़ी", cost: 8, rewardCoins: 40, xp: 15 },
-      { type: "tree", emoji: "🌳", name: "विशाल पेड़", cost: 15, rewardCoins: 80, xp: 25 },
-      { type: "rock", emoji: "🪨", name: "चट्टान", cost: 20, rewardCoins: 110, xp: 30 },
-      { type: "chest", emoji: "🎁", name: "खजाना संदूक", cost: 10, rewardCoins: 500, xp: 50 }
+    const player = { x: W * 0.5, y: H * 0.55, tx: W * 0.5, ty: H * 0.55, targetObj: null, swing: 0 };
+    const particles = [];
+    const clouds = [
+      { x: 60, y: 90, s: 0.3 }, { x: 260, y: 140, s: 0.2 }, { x: 480, y: 80, s: 0.25 }
     ];
 
-    let state = JSON.parse(localStorage.getItem("sv_adventure_save")) || null;
-    if (!state || !state.tiles || state.tiles.length !== 20) {
-      state = JSON.parse(JSON.stringify(defaultState));
-      generateTiles(true);
-    }
+    const objectCatalog = [
+      { kind: "tree", label: "पेड़", cost: 10, reward: 60, xp: 20, color: "#2e7d32" },
+      { kind: "rock", label: "चट्टान", cost: 15, reward: 95, xp: 30, color: "#607d8b" },
+      { kind: "chest", label: "खजाना", cost: 12, reward: 500, xp: 50, color: "#ffb300" },
+      { kind: "bush", label: "फूल झाड़ी", cost: 6, reward: 35, xp: 12, color: "#d81b60" }
+    ];
 
-    function saveState() {
-      localStorage.setItem("sv_adventure_save", JSON.stringify(state));
-    }
-
-    function notify(text) {
-      document.getElementById("msgBar").innerText = text;
-    }
-
-    function generateTiles(fullReset) {
-      for (let i = 0; i < 20; i++) {
-        if (fullReset || state.tiles[i].state === "empty") {
-          const rand = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
-          state.tiles[i] = { ...rand, state: "obstacle" };
-        }
+    function initObjects() {
+      if (state.objects && state.objects.length > 0) return;
+      state.objects = [];
+      for (let i = 0; i < 16; i++) {
+        const tmpl = objectCatalog[i % objectCatalog.length];
+        state.objects.push({
+          id: Date.now() + i,
+          rx: 0.14 + (i % 4) * 0.23 + (Math.random() * 0.05 - 0.025),
+          ry: 0.22 + Math.floor(i / 4) * 0.16 + (Math.random() * 0.04 - 0.02),
+          ...tmpl
+        });
       }
-      saveState();
-      render();
+      save();
+    }
+    initObjects();
+
+    function save() {
+      localStorage.setItem("sv_canvas_save", JSON.stringify(state));
+      document.getElementById("lvl").innerText = state.level;
+      document.getElementById("eng").innerText = state.energy.toLocaleString("en-IN");
+      document.getElementById("coin").innerText = state.coins.toLocaleString("en-IN");
+    }
+    save();
+
+    function toast(msg) { document.getElementById("toastMsg").innerText = msg; }
+
+    function setMode(m) {
+      state.mode = m;
+      document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("mode-" + m).classList.add("active");
+      if (m === "explore") toast("🪓 किसी पेड़, चट्टान या संदूक पर टैप करें!");
+      if (m === "farm") toast("🌾 खाली हरी घास पर टैप करके सुनहरी फसल लगाएं (50 🪙)!");
+      if (m === "palace") toast("🏰 खाली जगह पर टैप करके स्वर्ण महल बनाएं (500 🪙)!");
     }
 
-    function spawnNewExplore() {
-      let count = 0;
-      for (let i = 0; i < 20; i++) {
-        if (state.tiles[i].state === "empty") {
-          const rand = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
-          state.tiles[i] = { ...rand, state: "obstacle" };
-          count++;
-        }
+    function setUnlimited() {
+      state.energy = 999999; state.coins = 9999999;
+      beep(880, "triangle", 0.3, 0.15);
+      toast("♾️ बधाई! अनलिमिटेड एनर्जी और कॉइन सक्रिय हो गए हैं!");
+      save();
+    }
+
+    function spawnMore() {
+      for (let i = 0; i < 6; i++) {
+        const tmpl = objectCatalog[Math.floor(Math.random() * objectCatalog.length)];
+        state.objects.push({
+          id: Date.now() + Math.random(),
+          rx: 0.12 + Math.random() * 0.76,
+          ry: 0.20 + Math.random() * 0.58,
+          ...tmpl
+        });
       }
-      if (count === 0) {
-        notify("✨ सभी प्लॉट पर पहले से चीज़ें मौजूद हैं! पहले उन्हें साफ़ करें।");
-      } else {
-        notify(`🌲 ${count} खाली जगहों पर नए पेड़, चट्टानें और खजाने आ गए हैं!`);
+      beep(520, "sine", 0.2);
+      toast("✨ घाटी में नए पेड़ और खजाने के संदूक आ गए हैं!");
+      save();
+    }
+
+    function addParticles(x, y, color, text) {
+      for (let i = 0; i < 12; i++) {
+        particles.push({
+          x, y, vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.8) * 5,
+          life: 35, color, text: i === 0 ? text : null
+        });
       }
-      saveState();
-      render();
     }
 
-    function activateUnlimited() {
-      state.energy = 999999;
-      state.coins = 9999999;
-      notify("♾️ बधाई हो! आपकी एनर्जी (9,99,999) और कॉइन (99,99,999) अनलिमिटेड हो गए हैं!");
-      saveState();
-      render();
-    }
-
-    function selectTool(tool) {
-      state.selectedTool = tool;
-      document.querySelectorAll(".shop-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("tool-" + tool).classList.add("active");
-      const names = { wheat: "सुनहरी फसल", house: "शाही घर", palace: "स्वर्ण महल" };
-      notify(`🛠️ चुना गया: ${names[tool]} — अब किसी भी खाली प्लॉट (🟩) पर टैप करें!`);
-    }
-
-    function addXP(amount) {
-      state.xp += amount;
-      const needed = state.level * 100;
-      if (state.xp >= needed) {
-        state.xp -= needed;
+    function gainXP(pts) {
+      state.xp += pts;
+      if (state.xp >= state.level * 100) {
+        state.xp -= state.level * 100;
         state.level++;
-        state.energy += 100;
+        state.energy += 150;
         state.coins += 500;
-        notify(`🎉 शानदार! आप लेवल ${state.level} पर पहुँच गए! (+100 ⚡ और +500 🪙 बोनस)`);
+        beep(1046, "triangle", 0.35, 0.15);
+        toast(`🎉 लेवल अप! अब आप लेवल ${state.level} पर हैं!`);
       }
     }
 
-    function handleTileClick(idx) {
-      const tile = state.tiles[idx];
+    canvas.addEventListener("pointerdown", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      if (cy < 65 || cy > H - 95) return;
 
-      if (tile.state === "obstacle") {
-        if (state.energy < tile.cost) {
-          notify("⚠️ एनर्जी कम है! ऊपर '♾️ अनलिमिटेड करें' बटन दबाएं।");
+      // क्या किसी मौजूद ऑब्जेक्ट पर टैप हुआ?
+      let clickedObj = null;
+      for (let i = state.objects.length - 1; i >= 0; i--) {
+        const o = state.objects[i];
+        const ox = o.rx * W, oy = o.ry * H;
+        if (Math.hypot(cx - ox, cy - oy) < 34) {
+          clickedObj = o;
+          break;
+        }
+      }
+
+      player.tx = cx;
+      player.ty = cy;
+      player.targetObj = clickedObj;
+
+      if (!clickedObj && state.mode === "farm") {
+        if (state.coins < 50) { toast("⚠️ 50 कॉइन चाहिए!"); return; }
+        state.coins -= 50;
+        state.objects.push({
+          id: Date.now(), rx: cx / W, ry: cy / H,
+          kind: "crop", label: "पकी फसल", cost: 0, reward: 220, xp: 20, color: "#fbc02d"
+        });
+        beep(440, "sine", 0.15);
+        addParticles(cx, cy, "#ffd700", "🌾 फसल लगी!");
+        toast("🌾 सुनहरी फसल लग गई! काटने के लिए इस पर टैप करें (+220 🪙)");
+        save();
+      } else if (!clickedObj && state.mode === "palace") {
+        if (state.coins < 500) { toast("⚠️ 500 कॉइन चाहिए!"); return; }
+        state.coins -= 500;
+        state.objects.push({
+          id: Date.now(), rx: cx / W, ry: cy / H,
+          kind: "palace", label: "स्वर्ण महल", cost: 0, reward: 150, xp: 100, color: "#ff7043"
+        });
+        beep(660, "triangle", 0.25);
+        gainXP(100);
+        addParticles(cx, cy, "#ffd700", "🏰 महल बना!");
+        toast("🏰 भव्य स्वर्ण महल तैयार हो गया! (+100 XP)");
+        save();
+      }
+    });
+
+    function interactWithObject(obj) {
+      const ox = obj.rx * W, oy = obj.ry * H;
+      if (obj.kind === "crop") {
+        state.coins += obj.reward;
+        gainXP(obj.xp);
+        beep(880, "sine", 0.2);
+        addParticles(ox, oy, "#ffd700", `+${obj.reward} 🪙`);
+        toast(`💰 फसल काटकर +${obj.reward} 🪙 कॉइन कमाए!`);
+        state.objects = state.objects.filter(o => o.id !== obj.id);
+      } else if (obj.kind === "palace") {
+        state.coins += 150;
+        beep(784, "sine", 0.18);
+        addParticles(ox, oy, "#ffd700", "+150 🪙");
+        toast("✨ स्वर्ण महल से +150 🪙 शाही कर मिला!");
+      } else {
+        if (state.energy < obj.cost) {
+          toast("⚠️ एनर्जी कम है! ऊपर '♾️ अनलिमिटेड' दबाएं।");
           return;
         }
-        state.energy -= tile.cost;
-        state.coins += tile.rewardCoins;
-        addXP(tile.xp);
-        notify(`✅ ${tile.name} साफ़ किया! +${tile.rewardCoins} 🪙 कॉइन और +${tile.xp} XP मिले!`);
-        state.tiles[idx] = { state: "empty", emoji: "🟩", name: "खाली प्लॉट" };
-      } else if (tile.state === "empty") {
-        if (state.selectedTool === "wheat") {
-          if (state.coins < 50) { notify("⚠️ कॉइन कम हैं! ऊपर अनलिमिटेड बटन दबाएं।"); return; }
-          state.coins -= 50;
-          state.tiles[idx] = { state: "crop_ready", emoji: "🌾", name: "पकी फसल" };
-          addXP(15);
-          notify("🌾 सुनहरी फसल तैयार हो गई! इस पर दोबारा टैप करके +200 🪙 कमाएँ!");
-        } else if (state.selectedTool === "house") {
-          if (state.coins < 300) { notify("⚠️ 300 कॉइन चाहिए!"); return; }
-          state.coins -= 300;
-          state.tiles[idx] = { state: "building", emoji: "🏡", name: "शाही घर" };
-          addXP(50);
-          notify("🏡 शानदार शाही घर बन गया! (+50 XP)");
-        } else if (state.selectedTool === "palace") {
-          if (state.coins < 1000) { notify("⚠️ 1000 कॉइन चाहिए!"); return; }
-          state.coins -= 1000;
-          state.tiles[idx] = { state: "building", emoji: "🏰", name: "स्वर्ण महल" };
-          addXP(200);
-          notify("🏰 भव्य स्वर्ण महल तैयार हो गया! (+200 XP)");
-        }
-      } else if (tile.state === "crop_ready") {
-        state.coins += 200;
-        addXP(20);
-        state.tiles[idx] = { state: "empty", emoji: "🟩", name: "खाली प्लॉट" };
-        notify("💰 फसल बेचकर +200 🪙 कॉइन कमाए!");
-      } else if (tile.state === "building") {
-        state.coins += 100;
-        notify(`✨ ${tile.name} से +100 🪙 किराया कलेक्ट किया!`);
+        state.energy -= obj.cost;
+        state.coins += obj.reward;
+        gainXP(obj.xp);
+        beep(obj.kind === "chest" ? 980 : 340, "triangle", 0.2);
+        addParticles(ox, oy, obj.color, `+${obj.reward} 🪙`);
+        toast(`✅ ${obj.label} साफ़ किया! +${obj.reward} 🪙 और +${obj.xp} XP मिले!`);
+        state.objects = state.objects.filter(o => o.id !== obj.id);
       }
-
-      saveState();
-      render();
+      save();
     }
 
-    function collectAllReady() {
-      let harvested = 0;
-      for (let i = 0; i < 20; i++) {
-        if (state.tiles[i].state === "crop_ready") {
-          state.tiles[i] = { state: "empty", emoji: "🟩", name: "खाली प्लॉट" };
-          state.coins += 200;
-          harvested++;
-        }
-      }
-      if (harvested > 0) {
-        addXP(harvested * 20);
-        notify(`🌾 एक साथ ${harvested} फसलें काटीं और +${harvested * 200} 🪙 कॉइन कमाए!`);
-      } else {
-        notify("ℹ️ अभी कोई पकी हुई फसल नहीं है। पहले खाली प्लॉट पर फसल लगाएं।");
-      }
-      saveState();
-      render();
-    }
+    // --- ग्राफ़िक्स रेंडरिंग ---
+    function drawBackground() {
+      // आसमान और हरी घास का मैदान
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.22);
+      skyGrad.addColorStop(0, "#4fc3f7");
+      skyGrad.addColorStop(1, "#b3e5fc");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H * 0.22);
 
-    function render() {
-      document.getElementById("lvlVal").innerText = state.level;
-      document.getElementById("energyVal").innerText = state.energy.toLocaleString("en-IN");
-      document.getElementById("coinVal").innerText = state.coins.toLocaleString("en-IN");
-      document.getElementById("xpText").innerText = `XP: ${state.xp}/${state.level * 100}`;
+      const grassGrad = ctx.createLinearGradient(0, H * 0.18, 0, H);
+      grassGrad.addColorStop(0, "#43a047");
+      grassGrad.addColorStop(1, "#1b5e20");
+      ctx.fillStyle = grassGrad;
+      ctx.fillRect(0, H * 0.18, W, H * 0.82);
 
-      const grid = document.getElementById("mapGrid");
-      grid.innerHTML = "";
-      state.tiles.forEach((tile, idx) => {
-        const div = document.createElement("div");
-        div.className = "tile " + (tile.state === "empty" ? "cleared" : tile.state === "building" ? "built" : "");
-        div.onclick = () => handleTileClick(idx);
-        let costBadge = tile.state === "obstacle" ? `<div class="cost-tag">-${tile.cost} ⚡</div>` :
-                        tile.state === "crop_ready" ? `<div class="cost-tag">+200 🪙</div>` : "";
-        div.innerHTML = `<div class="emoji">${tile.emoji}</div><div class="tile-label">${tile.name}</div>${costBadge}`;
-        grid.appendChild(div);
+      // नीली नदी और लकड़ी का पुल
+      ctx.fillStyle = "#0288d1";
+      ctx.beginPath();
+      ctx.moveTo(0, H * 0.78);
+      ctx.quadraticCurveTo(W * 0.5, H * 0.72, W, H * 0.82);
+      ctx.lineTo(W, H * 0.89);
+      ctx.quadraticCurveTo(W * 0.5, H * 0.79, 0, H * 0.85);
+      ctx.closePath();
+      ctx.fill();
+
+      // लकड़ी का पुल
+      ctx.fillStyle = "#8d6e63";
+      ctx.fillRect(W * 0.44, H * 0.73, W * 0.12, H * 0.11);
+      ctx.strokeStyle = "#ffd700";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(W * 0.44, H * 0.73, W * 0.12, H * 0.11);
+
+      // तैरते बादल
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      clouds.forEach(c => {
+        c.x += c.s;
+        if (c.x > W + 60) c.x = -60;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 18, 0, Math.PI * 2);
+        ctx.arc(c.x + 16, c.y - 5, 22, 0, Math.PI * 2);
+        ctx.arc(c.x + 34, c.y, 17, 0, Math.PI * 2);
+        ctx.fill();
       });
     }
 
-    render();
+    function drawObject(o) {
+      const x = o.rx * W, y = o.ry * H;
+      // परछाई
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      ctx.beginPath();
+      ctx.ellipse(x, y + 18, 22, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (o.kind === "tree") {
+        ctx.fillStyle = "#5d4037"; ctx.fillRect(x - 5, y, 10, 18);
+        ctx.fillStyle = "#1b5e20"; ctx.beginPath(); ctx.arc(x, y - 6, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#4caf50"; ctx.beginPath(); ctx.arc(x - 6, y - 12, 14, 0, Math.PI * 2); ctx.fill();
+      } else if (o.kind === "rock") {
+        ctx.fillStyle = "#78909c"; ctx.beginPath(); ctx.arc(x, y + 4, 19, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = "#b0bec5"; ctx.beginPath(); ctx.arc(x - 5, y, 10, Math.PI, 0); ctx.fill();
+      } else if (o.kind === "chest") {
+        ctx.fillStyle = "#e65100"; ctx.fillRect(x - 18, y - 10, 36, 24);
+        ctx.strokeStyle = "#ffd700"; ctx.lineWidth = 3; ctx.strokeRect(x - 18, y - 10, 36, 24);
+        ctx.fillStyle = "#ffd700"; ctx.fillRect(x - 4, y - 2, 8, 8);
+      } else if (o.kind === "bush") {
+        ctx.fillStyle = "#2e7d32"; ctx.beginPath(); ctx.arc(x, y + 4, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ff4081";
+        [[-7, 0], [7, 2], [0, -6]].forEach(([dx, dy]) => {
+          ctx.beginPath(); ctx.arc(x + dx, y + dy, 4, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (o.kind === "crop") {
+        ctx.fillStyle = "#6d4c41"; ctx.fillRect(x - 20, y - 6, 40, 20);
+        ctx.fillStyle = "#ffd600";
+        for (let k = -14; k <= 14; k += 7) ctx.fillRect(x + k - 2, y - 16, 4, 16);
+      } else if (o.kind === "palace") {
+        ctx.fillStyle = "#fff8e1"; ctx.fillRect(x - 24, y - 18, 48, 34);
+        ctx.fillStyle = "#d84315";
+        ctx.beginPath(); ctx.moveTo(x - 28, y - 18); ctx.lineTo(x, y - 38); ctx.lineTo(x + 28, y - 18); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ffd700"; ctx.fillRect(x - 7, y - 2, 14, 18);
+      }
+
+      // कॉस्ट बैज
+      if (o.cost > 0) {
+        ctx.fillStyle = "rgba(0,0,0,0.75)";
+        ctx.fillRect(x - 22, y + 20, 44, 15);
+        ctx.fillStyle = "#ffd700";
+        ctx.font = "bold 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`-${o.cost}⚡`, x, y + 31);
+      }
+    }
+
+    function drawPlayer() {
+      const dx = player.tx - player.x, dy = player.ty - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 3) {
+        player.x += (dx / dist) * 4.2;
+        player.y += (dy / dist) * 4.2;
+        player.swing += 0.25;
+      } else if (player.targetObj) {
+        const obj = player.targetObj;
+        player.targetObj = null;
+        interactWithObject(obj);
+      }
+
+      const bob = dist > 3 ? Math.sin(player.swing) * 3 : 0;
+      const px = player.x, py = player.y + bob;
+
+      // हीरो की परछाई
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath(); ctx.ellipse(player.x, player.y + 18, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      // शरीर और टोपी (Explorer Hero)
+      ctx.fillStyle = "#1976d2"; ctx.fillRect(px - 9, py - 6, 18, 20);
+      ctx.fillStyle = "#ffcc80"; ctx.beginPath(); ctx.arc(px, py - 14, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffb300"; ctx.fillRect(px - 13, py - 22, 26, 5);
+      ctx.fillRect(px - 8, py - 28, 16, 7);
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      drawBackground();
+      const sorted = [...state.objects].sort((a, b) => a.ry - b.ry);
+      sorted.forEach(drawObject);
+      drawPlayer();
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.life--;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+        if (p.text) {
+          ctx.fillStyle = "#ffd700"; ctx.font = "bold 14px sans-serif";
+          ctx.fillText(p.text, p.x, p.y - 8);
+        }
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
   </script>
 </body>
 </html>
