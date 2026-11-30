@@ -4,439 +4,282 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" content="#0d3b2e" />
-  <title>स्प्रिंग वैली: शाही एडवेंचर</title>
+  <title>फ्लैम्बे किचन: मर्ज एंड कुक (Merge & Cook)</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #1a472a; }
-    canvas { display: block; width: 100%; height: 100%; }
-
-    /* ऊपर का गेम HUD बार */
-    .hud-top {
-      position: fixed; top: 8px; left: 8px; right: 8px;
+    body { margin: 0; background: #2b140c; color: #fff; padding: 10px; }
+    .top-bar {
+      max-width: 520px; margin: 0 auto 8px;
+      background: linear-gradient(135deg, #4a1c0d, #7a2e14);
+      border: 2px solid #ffd700; border-radius: 14px; padding: 8px 10px;
       display: flex; justify-content: space-between; align-items: center; gap: 6px;
-      pointer-events: none; z-index: 10;
     }
-    .hud-group { display: flex; gap: 6px; align-items: center; pointer-events: auto; flex-wrap: wrap; }
     .pill {
-      background: rgba(10, 28, 20, 0.88); border: 2px solid #ffd700;
-      color: #ffd700; border-radius: 99px; padding: 5px 11px;
-      font-weight: 900; font-size: 13px; box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+      background: #1c0b05; border: 1.5px solid #ffd700; border-radius: 99px;
+      padding: 4px 10px; font-weight: 900; font-size: 13px; color: #ffd700;
     }
-    .btn-gold {
-      background: linear-gradient(135deg, #ff9800, #ffd700); color: #0a1c14;
-      border: 2px solid #fff; border-radius: 99px; padding: 5px 12px;
+    .unlim-btn {
+      background: linear-gradient(135deg, #ff9800, #ffd700); color: #1c0b05;
+      border: none; border-radius: 99px; padding: 6px 11px;
       font-weight: 900; font-size: 12px; cursor: pointer;
     }
-    .btn-icon {
-      background: rgba(10, 28, 20, 0.9); color: #ffd700;
-      border: 2px solid #ffd700; border-radius: 99px; padding: 5px 10px;
-      font-weight: 800; font-size: 12px; cursor: pointer;
+    .orders-wrap {
+      max-width: 520px; margin: 0 auto 8px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
     }
-
-    /* नीचे का कंट्रोल बार */
-    .hud-bottom {
-      position: fixed; bottom: 10px; left: 10px; right: 10px;
-      display: flex; flex-direction: column; gap: 6px; align-items: center;
-      pointer-events: none; z-index: 10;
+    .order-card {
+      background: #3d1d11; border: 2px solid #d4af37; border-radius: 12px;
+      padding: 8px; display: flex; justify-content: space-between; align-items: center;
     }
-    .toast {
-      background: rgba(8, 22, 16, 0.9); border: 1px solid #ffd700;
-      color: #e8f5e9; padding: 6px 14px; border-radius: 99px;
-      font-size: 12.5px; font-weight: 700; text-align: center;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    .order-card.ready { border-color: #4caf50; background: #1e3d20; box-shadow: 0 0 10px rgba(76,175,80,0.5); }
+    .serve-btn {
+      background: #4caf50; color: #fff; border: none; border-radius: 8px;
+      padding: 6px 9px; font-weight: 800; font-size: 11.5px; cursor: pointer;
     }
-    .dock {
-      display: flex; gap: 8px; pointer-events: auto;
-      background: rgba(10, 28, 20, 0.92); border: 2px solid #d4af37;
-      padding: 7px 10px; border-radius: 16px;
+    .serve-btn:disabled { background: #593527; color: #a88779; }
+    .msg {
+      max-width: 520px; margin: 0 auto 8px; background: #1c0b05;
+      border: 1px solid #d4af37; border-radius: 10px; padding: 7px 10px;
+      text-align: center; font-size: 12.5px; color: #ffe082; font-weight: 700;
     }
-    .dock-btn {
-      background: #174734; color: #fff; border: 1.5px solid #4ea178;
-      border-radius: 11px; padding: 7px 11px; font-size: 12px; font-weight: 800;
-      cursor: pointer; text-align: center;
+    .board {
+      max-width: 520px; margin: 0 auto 10px;
+      background: #3b1c10; border: 3px solid #ffd700; border-radius: 14px;
+      padding: 8px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
     }
-    .dock-btn.active { background: #ffd700; color: #0a1c14; border-color: #fff; }
+    .cell {
+      aspect-ratio: 1/1; background: #592c1b; border: 1.5px solid #8c4b32;
+      border-radius: 10px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; position: relative;
+      cursor: pointer; transition: transform 0.1s, border-color 0.15s;
+    }
+    .cell.selected { border: 2.5px solid #00e676; background: #2e5932; transform: scale(1.05); }
+    .cell.gen { background: linear-gradient(135deg, #b71c1c, #e65100); border-color: #ffd700; }
+    .item-emoji { font-size: 28px; line-height: 1; }
+    .item-lvl {
+      position: absolute; bottom: 2px; right: 4px; font-size: 9.5px;
+      font-weight: 900; color: #ffd700; background: rgba(0,0,0,0.7);
+      padding: 1px 4px; border-radius: 5px;
+    }
+    .cafe-bar {
+      max-width: 520px; margin: 0 auto; background: #3d1d11;
+      border: 1.5px solid #d4af37; border-radius: 12px; padding: 9px 12px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .upg-btn {
+      background: #ffd700; color: #1c0b05; border: none; border-radius: 8px;
+      padding: 7px 12px; font-weight: 900; font-size: 12px; cursor: pointer;
+    }
   </style>
 </head>
 <body>
 
-  <div class="hud-top">
-    <div class="hud-group">
-      <div class="pill">⭐ Lv <span id="lvl">1</span></div>
-      <div class="pill">⚡ <span id="eng">250</span></div>
-      <div class="pill">🪙 <span id="coin">1500</span></div>
-    </div>
-    <div class="hud-group">
-      <button class="btn-icon" id="musicBtn" onclick="toggleMusic()">🔇 म्यूजिक</button>
-      <button class="btn-gold" onclick="setUnlimited()">♾️ अनलिमिटेड</button>
-    </div>
+  <div class="top-bar">
+    <div class="pill">⭐ किचन Lv <span id="lvl">1</span></div>
+    <div class="pill">⚡ <span id="eng">100</span></div>
+    <div class="pill">🪙 <span id="coin">500</span></div>
+    <button class="unlim-btn" onclick="unlimited()">♾️ अनलिमिटेड</button>
   </div>
 
-  <canvas id="gameCanvas"></canvas>
+  <!-- ग्राहक ऑर्डर -->
+  <div class="orders-wrap" id="ordersBox"></div>
 
-  <div class="hud-bottom">
-    <div class="toast" id="toastMsg">🌿 मैदान में किसी भी पेड़, चट्टान या संदूक पर टैप करें — आपका हीरो चलकर उसे खोलेगा!</div>
-    <div class="dock">
-      <button class="dock-btn active" id="mode-explore" onclick="setMode('explore')">🪓 खोजें/साफ़ करें</button>
-      <button class="dock-btn" id="mode-farm" onclick="setMode('farm')">🌾 फसल लगाएं (50🪙)</button>
-      <button class="dock-btn" id="mode-palace" onclick="setMode('palace')">🏰 महल बनाएं (500🪙)</button>
-      <button class="dock-btn" onclick="spawnMore()">🔄 नए खजाने</button>
+  <div class="msg" id="statusMsg">🔥 लाल 'तवा/चूल्हा' पर टैप करें, फिर एक जैसी दो चीज़ों पर टैप करके उन्हें मर्ज करें!</div>
+
+  <!-- 5x5 मर्ज बोर्ड -->
+  <div class="board" id="boardGrid"></div>
+
+  <!-- रेस्टोरेंट अपग्रेड -->
+  <div class="cafe-bar">
+    <div>
+      <div style="font-size:13px; font-weight:800; color:#ffd700;" id="cafeTitle">🏠 छोटा ढाबा (स्तर 1)</div>
+      <div style="font-size:11px; color:#e0c3b6;">नया रेस्टोरेंट खोलने के लिए अपग्रेड करें</div>
     </div>
+    <button class="upg-btn" id="upgBtn" onclick="upgradeCafe()">अपग्रेड (300 🪙)</button>
   </div>
 
   <script>
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
-    let W = window.innerWidth, H = window.innerHeight;
+    // व्यंजनों की मर्ज चेन (Level 1 से Level 7 तक)
+    const recipes = [
+      null,
+      { lvl: 1, emoji: "🌾", name: "आटा" },
+      { lvl: 2, emoji: "🫓", name: "रोटी" },
+      { lvl: 3, emoji: "🥟", name: "समोसा" },
+      { lvl: 4, emoji: "🍔", name: "बर्गर" },
+      { lvl: 5, emoji: "🍕", name: "पिज़्ज़ा" },
+      { lvl: 6, emoji: "🍛", name: "शाही थाली" },
+      { lvl: 7, emoji: "🎂", name: "गोल्डन केक" }
+    ];
 
-    function resize() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resize);
-    resize();
+    const cafeNames = ["छोटा ढाबा", "मॉडर्न कैफ़े", "रॉयल रेस्टोरेंट", "5-स्टार फ्लैम्बे होटल", "विश्व प्रसिद्ध शेफ़ पैलेस"];
 
-    // --- ऑडियो इंजन ---
-    let audioCtx = null, musicOn = false, musicTimer = null;
-    function beep(freq, type = "sine", dur = 0.14, vol = 0.1) {
+    let actx = null;
+    function sound(f, t = "sine", d = 0.14) {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = type; o.frequency.value = freq;
-        g.gain.setValueAtTime(vol, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(); o.stop(audioCtx.currentTime + dur);
+        if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+        if (actx.state === "suspended") actx.resume();
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = t; o.frequency.value = f;
+        g.gain.setValueAtTime(0.1, actx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+        o.connect(g); g.connect(actx.destination);
+        o.start(); o.stop(actx.currentTime + d);
       } catch (e) {}
     }
 
-    function toggleMusic() {
-      const btn = document.getElementById("musicBtn");
-      if (musicOn) {
-        musicOn = false; clearInterval(musicTimer); btn.innerText = "🔇 म्यूजिक";
-      } else {
-        musicOn = true; btn.innerText = "🎵 म्यूजिक ON";
-        const notes = [261.6, 329.6, 392.0, 523.2, 392.0, 329.6, 293.6, 392.0];
-        let i = 0;
-        musicTimer = setInterval(() => { if (musicOn) beep(notes[i++ % notes.length], "sine", 0.5, 0.04); }, 600);
-      }
-    }
-
-    // --- गेम स्टेट ---
-    let state = JSON.parse(localStorage.getItem("sv_canvas_save")) || {
-      level: 1, xp: 0, energy: 250, coins: 1500, mode: "explore", objects: []
+    let state = JSON.parse(localStorage.getItem("flambe_merge_v1")) || {
+      cafeLvl: 1, energy: 100, coins: 500, selectedIdx: null,
+      cells: Array(25).fill(0),
+      orders: [
+        { customer: "👨", reqLvl: 3, reward: 120 },
+        { customer: "👩", reqLvl: 4, reward: 250 }
+      ]
     };
-
-    const player = { x: W * 0.5, y: H * 0.55, tx: W * 0.5, ty: H * 0.55, targetObj: null, swing: 0 };
-    const particles = [];
-    const clouds = [
-      { x: 60, y: 90, s: 0.3 }, { x: 260, y: 140, s: 0.2 }, { x: 480, y: 80, s: 0.25 }
-    ];
-
-    const objectCatalog = [
-      { kind: "tree", label: "पेड़", cost: 10, reward: 60, xp: 20, color: "#2e7d32" },
-      { kind: "rock", label: "चट्टान", cost: 15, reward: 95, xp: 30, color: "#607d8b" },
-      { kind: "chest", label: "खजाना", cost: 12, reward: 500, xp: 50, color: "#ffb300" },
-      { kind: "bush", label: "फूल झाड़ी", cost: 6, reward: 35, xp: 12, color: "#d81b60" }
-    ];
-
-    function initObjects() {
-      if (state.objects && state.objects.length > 0) return;
-      state.objects = [];
-      for (let i = 0; i < 16; i++) {
-        const tmpl = objectCatalog[i % objectCatalog.length];
-        state.objects.push({
-          id: Date.now() + i,
-          rx: 0.14 + (i % 4) * 0.23 + (Math.random() * 0.05 - 0.025),
-          ry: 0.22 + Math.floor(i / 4) * 0.16 + (Math.random() * 0.04 - 0.02),
-          ...tmpl
-        });
-      }
-      save();
-    }
-    initObjects();
+    state.cells[0] = "GEN"; // पहला डिब्बा मुख्य चूल्हा (Generator)
 
     function save() {
-      localStorage.setItem("sv_canvas_save", JSON.stringify(state));
-      document.getElementById("lvl").innerText = state.level;
+      localStorage.setItem("flambe_merge_v1", JSON.stringify(state));
+      document.getElementById("lvl").innerText = state.cafeLvl;
       document.getElementById("eng").innerText = state.energy.toLocaleString("en-IN");
       document.getElementById("coin").innerText = state.coins.toLocaleString("en-IN");
-    }
-    save();
-
-    function toast(msg) { document.getElementById("toastMsg").innerText = msg; }
-
-    function setMode(m) {
-      state.mode = m;
-      document.querySelectorAll(".dock-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("mode-" + m).classList.add("active");
-      if (m === "explore") toast("🪓 किसी पेड़, चट्टान या संदूक पर टैप करें!");
-      if (m === "farm") toast("🌾 खाली हरी घास पर टैप करके सुनहरी फसल लगाएं (50 🪙)!");
-      if (m === "palace") toast("🏰 खाली जगह पर टैप करके स्वर्ण महल बनाएं (500 🪙)!");
+      const name = cafeNames[Math.min(state.cafeLvl - 1, cafeNames.length - 1)];
+      document.getElementById("cafeTitle").innerText = `🏠 ${name} (स्तर ${state.cafeLvl})`;
+      document.getElementById("upgBtn").innerText = `अपग्रेड (${state.cafeLvl * 300} 🪙)`;
     }
 
-    function setUnlimited() {
+    function msg(t) { document.getElementById("statusMsg").innerText = t; }
+
+    function unlimited() {
       state.energy = 999999; state.coins = 9999999;
-      beep(880, "triangle", 0.3, 0.15);
-      toast("♾️ बधाई! अनलिमिटेड एनर्जी और कॉइन सक्रिय हो गए हैं!");
-      save();
+      sound(880, "triangle", 0.25);
+      msg("♾️ अनलिमिटेड एनर्जी और कॉइन सक्रिय!");
+      save(); render();
     }
 
-    function spawnMore() {
-      for (let i = 0; i < 6; i++) {
-        const tmpl = objectCatalog[Math.floor(Math.random() * objectCatalog.length)];
-        state.objects.push({
-          id: Date.now() + Math.random(),
-          rx: 0.12 + Math.random() * 0.76,
-          ry: 0.20 + Math.random() * 0.58,
-          ...tmpl
-        });
-      }
-      beep(520, "sine", 0.2);
-      toast("✨ घाटी में नए पेड़ और खजाने के संदूक आ गए हैं!");
-      save();
+    function spawnFromGenerator() {
+      if (state.energy < 2) { msg("⚠️ एनर्जी कम है! ऊपर '♾️ अनलिमिटेड' दबाएं।"); return; }
+      const emptySlots = [];
+      for (let i = 1; i < 25; i++) if (state.cells[i] === 0) emptySlots.push(i);
+      if (emptySlots.length === 0) { msg("⚠️ बोर्ड भर गया है! पहले एक जैसी चीज़ों को मर्ज करें।"); return; }
+
+      state.energy -= 2;
+      const spot = emptySlots[Math.floor(Math.random() * emptySlots.length)];
+      state.cells[spot] = Math.random() < 0.75 ? 1 : 2;
+      sound(440, "sine", 0.12);
+      msg("🔥 चूल्हे से नई सामग्री निकली! दो एक जैसी चीज़ों को जोड़कर नया व्यंजन बनाएं।");
+      save(); render();
     }
 
-    function addParticles(x, y, color, text) {
-      for (let i = 0; i < 12; i++) {
-        particles.push({
-          x, y, vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.8) * 5,
-          life: 35, color, text: i === 0 ? text : null
-        });
+    function onCellTap(idx) {
+      const val = state.cells[idx];
+      if (val === "GEN") {
+        state.selectedIdx = null;
+        spawnFromGenerator();
+        return;
       }
-    }
-
-    function gainXP(pts) {
-      state.xp += pts;
-      if (state.xp >= state.level * 100) {
-        state.xp -= state.level * 100;
-        state.level++;
-        state.energy += 150;
-        state.coins += 500;
-        beep(1046, "triangle", 0.35, 0.15);
-        toast(`🎉 लेवल अप! अब आप लेवल ${state.level} पर हैं!`);
-      }
-    }
-
-    canvas.addEventListener("pointerdown", (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const cx = e.clientX - rect.left;
-      const cy = e.clientY - rect.top;
-      if (cy < 65 || cy > H - 95) return;
-
-      // क्या किसी मौजूद ऑब्जेक्ट पर टैप हुआ?
-      let clickedObj = null;
-      for (let i = state.objects.length - 1; i >= 0; i--) {
-        const o = state.objects[i];
-        const ox = o.rx * W, oy = o.ry * H;
-        if (Math.hypot(cx - ox, cy - oy) < 34) {
-          clickedObj = o;
-          break;
-        }
+      if (val === 0) {
+        state.selectedIdx = null;
+        render();
+        return;
       }
 
-      player.tx = cx;
-      player.ty = cy;
-      player.targetObj = clickedObj;
-
-      if (!clickedObj && state.mode === "farm") {
-        if (state.coins < 50) { toast("⚠️ 50 कॉइन चाहिए!"); return; }
-        state.coins -= 50;
-        state.objects.push({
-          id: Date.now(), rx: cx / W, ry: cy / H,
-          kind: "crop", label: "पकी फसल", cost: 0, reward: 220, xp: 20, color: "#fbc02d"
-        });
-        beep(440, "sine", 0.15);
-        addParticles(cx, cy, "#ffd700", "🌾 फसल लगी!");
-        toast("🌾 सुनहरी फसल लग गई! काटने के लिए इस पर टैप करें (+220 🪙)");
-        save();
-      } else if (!clickedObj && state.mode === "palace") {
-        if (state.coins < 500) { toast("⚠️ 500 कॉइन चाहिए!"); return; }
-        state.coins -= 500;
-        state.objects.push({
-          id: Date.now(), rx: cx / W, ry: cy / H,
-          kind: "palace", label: "स्वर्ण महल", cost: 0, reward: 150, xp: 100, color: "#ff7043"
-        });
-        beep(660, "triangle", 0.25);
-        gainXP(100);
-        addParticles(cx, cy, "#ffd700", "🏰 महल बना!");
-        toast("🏰 भव्य स्वर्ण महल तैयार हो गया! (+100 XP)");
-        save();
-      }
-    });
-
-    function interactWithObject(obj) {
-      const ox = obj.rx * W, oy = obj.ry * H;
-      if (obj.kind === "crop") {
-        state.coins += obj.reward;
-        gainXP(obj.xp);
-        beep(880, "sine", 0.2);
-        addParticles(ox, oy, "#ffd700", `+${obj.reward} 🪙`);
-        toast(`💰 फसल काटकर +${obj.reward} 🪙 कॉइन कमाए!`);
-        state.objects = state.objects.filter(o => o.id !== obj.id);
-      } else if (obj.kind === "palace") {
-        state.coins += 150;
-        beep(784, "sine", 0.18);
-        addParticles(ox, oy, "#ffd700", "+150 🪙");
-        toast("✨ स्वर्ण महल से +150 🪙 शाही कर मिला!");
+      if (state.selectedIdx === null) {
+        state.selectedIdx = idx;
+        sound(330, "sine", 0.08);
+        msg(`चुना गया: ${recipes[val].name} (Lv ${val}) — अब इसी जैसी दूसरी चीज़ पर टैप करें!`);
+      } else if (state.selectedIdx === idx) {
+        state.selectedIdx = null;
       } else {
-        if (state.energy < obj.cost) {
-          toast("⚠️ एनर्जी कम है! ऊपर '♾️ अनलिमिटेड' दबाएं।");
-          return;
+        const firstVal = state.cells[state.selectedIdx];
+        if (firstVal === val && val < recipes.length - 1) {
+          // मर्ज सफल!
+          state.cells[state.selectedIdx] = 0;
+          state.cells[idx] = val + 1;
+          state.selectedIdx = null;
+          sound(660, "triangle", 0.2);
+          msg(`✨ शानदार मर्ज! नया व्यंजन बना: ${recipes[val + 1].emoji} ${recipes[val + 1].name} (Lv ${val + 1})!`);
+        } else {
+          state.selectedIdx = idx;
+          msg(`चुना गया: ${recipes[val].name} (Lv ${val}) — मर्ज करने के लिए समान लेवल चुनें।`);
         }
-        state.energy -= obj.cost;
-        state.coins += obj.reward;
-        gainXP(obj.xp);
-        beep(obj.kind === "chest" ? 980 : 340, "triangle", 0.2);
-        addParticles(ox, oy, obj.color, `+${obj.reward} 🪙`);
-        toast(`✅ ${obj.label} साफ़ किया! +${obj.reward} 🪙 और +${obj.xp} XP मिले!`);
-        state.objects = state.objects.filter(o => o.id !== obj.id);
       }
-      save();
+      save(); render();
     }
 
-    // --- ग्राफ़िक्स रेंडरिंग ---
-    function drawBackground() {
-      // आसमान और हरी घास का मैदान
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, H * 0.22);
-      skyGrad.addColorStop(0, "#4fc3f7");
-      skyGrad.addColorStop(1, "#b3e5fc");
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, W, H * 0.22);
+    function serveOrder(ordIdx) {
+      const ord = state.orders[ordIdx];
+      const matchIdx = state.cells.findIndex(v => v === ord.reqLvl);
+      if (matchIdx === -1) return;
 
-      const grassGrad = ctx.createLinearGradient(0, H * 0.18, 0, H);
-      grassGrad.addColorStop(0, "#43a047");
-      grassGrad.addColorStop(1, "#1b5e20");
-      ctx.fillStyle = grassGrad;
-      ctx.fillRect(0, H * 0.18, W, H * 0.82);
+      state.cells[matchIdx] = 0;
+      state.coins += ord.reward;
+      sound(920, "triangle", 0.25);
+      msg(`🎉 ऑर्डर पूरा हुआ! ग्राहक खुश होकर +${ord.reward} 🪙 कॉइन देकर गया!`);
 
-      // नीली नदी और लकड़ी का पुल
-      ctx.fillStyle = "#0288d1";
-      ctx.beginPath();
-      ctx.moveTo(0, H * 0.78);
-      ctx.quadraticCurveTo(W * 0.5, H * 0.72, W, H * 0.82);
-      ctx.lineTo(W, H * 0.89);
-      ctx.quadraticCurveTo(W * 0.5, H * 0.79, 0, H * 0.85);
-      ctx.closePath();
-      ctx.fill();
+      const nextLvl = Math.min(7, 2 + Math.floor(Math.random() * (state.cafeLvl + 2)));
+      const custs = ["👨", "👩", "🧔", "👵", "👳"];
+      state.orders[ordIdx] = {
+        customer: custs[Math.floor(Math.random() * custs.length)],
+        reqLvl: nextLvl,
+        reward: nextLvl * 90
+      };
+      save(); render();
+    }
 
-      // लकड़ी का पुल
-      ctx.fillStyle = "#8d6e63";
-      ctx.fillRect(W * 0.44, H * 0.73, W * 0.12, H * 0.11);
-      ctx.strokeStyle = "#ffd700";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(W * 0.44, H * 0.73, W * 0.12, H * 0.11);
+    function upgradeCafe() {
+      const cost = state.cafeLvl * 300;
+      if (state.coins < cost) { msg(`⚠️ अपग्रेड के लिए ${cost} कॉइन चाहिए!`); return; }
+      state.coins -= cost;
+      state.cafeLvl++;
+      state.energy += 50;
+      sound(1046, "triangle", 0.35);
+      msg(`🏆 बधाई! आपका रेस्टोरेंट अब स्तर ${state.cafeLvl} पर अपग्रेड हो गया!`);
+      save(); render();
+    }
 
-      // तैरते बादल
-      ctx.fillStyle = "rgba(255,255,255,0.85)";
-      clouds.forEach(c => {
-        c.x += c.s;
-        if (c.x > W + 60) c.x = -60;
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, 18, 0, Math.PI * 2);
-        ctx.arc(c.x + 16, c.y - 5, 22, 0, Math.PI * 2);
-        ctx.arc(c.x + 34, c.y, 17, 0, Math.PI * 2);
-        ctx.fill();
+    function render() {
+      // ऑर्डर रेंडर
+      const oBox = document.getElementById("ordersBox");
+      oBox.innerHTML = "";
+      state.orders.forEach((ord, i) => {
+        const hasItem = state.cells.includes(ord.reqLvl);
+        const rec = recipes[ord.reqLvl];
+        const card = document.createElement("div");
+        card.className = "order-card" + (hasItem ? " ready" : "");
+        card.innerHTML = `
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="font-size:26px;">${ord.customer}</span>
+            <div>
+              <div style="font-size:13px; font-weight:800;">${rec.emoji} ${rec.name}</div>
+              <div style="font-size:11px; color:#ffd700;">इनाम: +${ord.reward} 🪙</div>
+            </div>
+          </div>
+          <button class="serve-btn" ${hasItem ? "" : "disabled"} onclick="serveOrder(${i})">दें</button>
+        `;
+        oBox.appendChild(card);
+      });
+
+      // बोर्ड रेंडर
+      const bGrid = document.getElementById("boardGrid");
+      bGrid.innerHTML = "";
+      state.cells.forEach((val, idx) => {
+        const div = document.createElement("div");
+        let cls = "cell";
+        if (val === "GEN") cls += " gen";
+        if (state.selectedIdx === idx) cls += " selected";
+        div.className = cls;
+        div.onclick = () => onCellTap(idx);
+
+        if (val === "GEN") {
+          div.innerHTML = `<div class="item-emoji">🔥</div><div class="item-lvl">तवा</div>`;
+        } else if (val > 0) {
+          div.innerHTML = `<div class="item-emoji">${recipes[val].emoji}</div><div class="item-lvl">Lv${val}</div>`;
+        }
+        bGrid.appendChild(div);
       });
     }
 
-    function drawObject(o) {
-      const x = o.rx * W, y = o.ry * H;
-      // परछाई
-      ctx.fillStyle = "rgba(0,0,0,0.28)";
-      ctx.beginPath();
-      ctx.ellipse(x, y + 18, 22, 9, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (o.kind === "tree") {
-        ctx.fillStyle = "#5d4037"; ctx.fillRect(x - 5, y, 10, 18);
-        ctx.fillStyle = "#1b5e20"; ctx.beginPath(); ctx.arc(x, y - 6, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#4caf50"; ctx.beginPath(); ctx.arc(x - 6, y - 12, 14, 0, Math.PI * 2); ctx.fill();
-      } else if (o.kind === "rock") {
-        ctx.fillStyle = "#78909c"; ctx.beginPath(); ctx.arc(x, y + 4, 19, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = "#b0bec5"; ctx.beginPath(); ctx.arc(x - 5, y, 10, Math.PI, 0); ctx.fill();
-      } else if (o.kind === "chest") {
-        ctx.fillStyle = "#e65100"; ctx.fillRect(x - 18, y - 10, 36, 24);
-        ctx.strokeStyle = "#ffd700"; ctx.lineWidth = 3; ctx.strokeRect(x - 18, y - 10, 36, 24);
-        ctx.fillStyle = "#ffd700"; ctx.fillRect(x - 4, y - 2, 8, 8);
-      } else if (o.kind === "bush") {
-        ctx.fillStyle = "#2e7d32"; ctx.beginPath(); ctx.arc(x, y + 4, 16, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ff4081";
-        [[-7, 0], [7, 2], [0, -6]].forEach(([dx, dy]) => {
-          ctx.beginPath(); ctx.arc(x + dx, y + dy, 4, 0, Math.PI * 2); ctx.fill();
-        });
-      } else if (o.kind === "crop") {
-        ctx.fillStyle = "#6d4c41"; ctx.fillRect(x - 20, y - 6, 40, 20);
-        ctx.fillStyle = "#ffd600";
-        for (let k = -14; k <= 14; k += 7) ctx.fillRect(x + k - 2, y - 16, 4, 16);
-      } else if (o.kind === "palace") {
-        ctx.fillStyle = "#fff8e1"; ctx.fillRect(x - 24, y - 18, 48, 34);
-        ctx.fillStyle = "#d84315";
-        ctx.beginPath(); ctx.moveTo(x - 28, y - 18); ctx.lineTo(x, y - 38); ctx.lineTo(x + 28, y - 18); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#ffd700"; ctx.fillRect(x - 7, y - 2, 14, 18);
-      }
-
-      // कॉस्ट बैज
-      if (o.cost > 0) {
-        ctx.fillStyle = "rgba(0,0,0,0.75)";
-        ctx.fillRect(x - 22, y + 20, 44, 15);
-        ctx.fillStyle = "#ffd700";
-        ctx.font = "bold 10px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`-${o.cost}⚡`, x, y + 31);
-      }
-    }
-
-    function drawPlayer() {
-      const dx = player.tx - player.x, dy = player.ty - player.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > 3) {
-        player.x += (dx / dist) * 4.2;
-        player.y += (dy / dist) * 4.2;
-        player.swing += 0.25;
-      } else if (player.targetObj) {
-        const obj = player.targetObj;
-        player.targetObj = null;
-        interactWithObject(obj);
-      }
-
-      const bob = dist > 3 ? Math.sin(player.swing) * 3 : 0;
-      const px = player.x, py = player.y + bob;
-
-      // हीरो की परछाई
-      ctx.fillStyle = "rgba(0,0,0,0.35)";
-      ctx.beginPath(); ctx.ellipse(player.x, player.y + 18, 14, 6, 0, 0, Math.PI * 2); ctx.fill();
-
-      // शरीर और टोपी (Explorer Hero)
-      ctx.fillStyle = "#1976d2"; ctx.fillRect(px - 9, py - 6, 18, 20);
-      ctx.fillStyle = "#ffcc80"; ctx.beginPath(); ctx.arc(px, py - 14, 10, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffb300"; ctx.fillRect(px - 13, py - 22, 26, 5);
-      ctx.fillRect(px - 8, py - 28, 16, 7);
-    }
-
-    function loop() {
-      ctx.clearRect(0, 0, W, H);
-      drawBackground();
-      const sorted = [...state.objects].sort((a, b) => a.ry - b.ry);
-      sorted.forEach(drawObject);
-      drawPlayer();
-
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx; p.y += p.vy; p.life--;
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
-        if (p.text) {
-          ctx.fillStyle = "#ffd700"; ctx.font = "bold 14px sans-serif";
-          ctx.fillText(p.text, p.x, p.y - 8);
-        }
-        if (p.life <= 0) particles.splice(i, 1);
-      }
-      requestAnimationFrame(loop);
-    }
-    loop();
+    save(); render();
   </script>
 </body>
 </html>
