@@ -2,179 +2,277 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Video Maker Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>स्प्रिंग वैली एडवेंचर - फ़ार्म और साम्राज्य</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: linear-gradient(135deg, #090d16, #131b2e);
-      color: #ffffff;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
+    body { margin: 0; background: #132a1e; color: #fff; padding: 10px; }
+    .top-bar {
+      max-width: 720px; margin: 0 auto 10px;
+      background: linear-gradient(135deg, #0d3b2e, #1a5443);
+      border: 2px solid #ffd700; border-radius: 14px; padding: 10px 12px;
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     }
-    .container {
-      width: 100%;
-      max-width: 480px;
-      background: #182238;
-      border: 1px solid #2c3e66;
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    .stat-pill {
+      background: #071812; border: 1px solid #d4af37; border-radius: 99px;
+      padding: 6px 12px; font-weight: 800; font-size: 14px; color: #ffd700;
+      display: flex; align-items: center; gap: 5px;
     }
-    h1 {
-      font-size: 22px;
-      text-align: center;
-      margin-bottom: 6px;
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .unlimited-btn {
+      background: linear-gradient(135deg, #ff9800, #ffd700);
+      color: #071812; border: none; border-radius: 99px;
+      padding: 7px 14px; font-weight: 900; font-size: 13px; cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.5);
     }
-    p.sub {
-      text-align: center;
-      font-size: 13px;
-      color: #94a3b8;
-      margin-bottom: 18px;
+    .unlimited-btn:active { transform: scale(0.96); }
+    .panel {
+      max-width: 720px; margin: 0 auto 10px;
+      background: #0e2219; border: 1px solid #2e634d; border-radius: 14px; padding: 12px;
     }
-    label {
-      display: block;
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: #e2e8f0;
+    .panel h2 { margin: 0 0 8px; font-size: 16px; color: #ffd700; display: flex; justify-content: space-between; }
+    .grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
     }
-    textarea {
-      width: 100%;
-      height: 110px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      color: #ffffff;
-      padding: 12px;
-      font-size: 15px;
-      resize: none;
-      outline: none;
-      margin-bottom: 14px;
+    .tile {
+      aspect-ratio: 1/1; background: #1e4633; border: 2px solid #357557;
+      border-radius: 12px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; cursor: pointer;
+      position: relative; transition: transform 0.12s, background 0.2s;
+      padding: 4px; text-align: center;
     }
-    textarea:focus { border-color: #38bdf8; }
-    button {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      background: linear-gradient(90deg, #0284c7, #4f46e5);
-      color: #ffffff;
-      transition: opacity 0.2s;
+    .tile:active { transform: scale(0.93); }
+    .tile.cleared { background: #265940; border-color: #4ea178; }
+    .tile.built { background: #2d4a22; border-color: #ffd700; }
+    .emoji { font-size: 28px; line-height: 1.1; }
+    .tile-label { font-size: 11px; font-weight: 700; color: #e2f5ec; margin-top: 3px; }
+    .cost-tag {
+      position: absolute; bottom: 3px; background: rgba(0,0,0,0.75);
+      color: #ffd700; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px;
     }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .status {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      text-align: center;
-      display: none;
-      word-break: break-word;
+    .shop-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .shop-btn {
+      background: #163b2b; border: 1px solid #d4af37; color: #fff;
+      border-radius: 10px; padding: 8px 6px; text-align: center; cursor: pointer;
+      font-size: 12px; font-weight: 700;
     }
-    .status.loading { display: block; background: #1e293b; color: #38bdf8; border: 1px solid #0284c7; }
-    .status.error { display: block; background: #2d161c; color: #f87171; border: 1px solid #dc2626; }
-    .result-box {
-      margin-top: 16px;
-      display: none;
-      text-align: center;
+    .shop-btn.active { background: #ffd700; color: #071812; }
+    .log-bar {
+      max-width: 720px; margin: 0 auto 10px; background: #071812;
+      border: 1px solid #2e634d; border-radius: 10px; padding: 9px 12px;
+      font-size: 13px; color: #a8e6cf; text-align: center; font-weight: 600;
     }
-    video {
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid #334155;
-      background: #000;
-      margin-bottom: 12px;
-    }
-    .download-btn {
-      display: inline-block;
-      width: 100%;
-      padding: 12px;
-      background: #16a34a;
-      color: #fff;
-      text-decoration: none;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 15px;
+    .action-row { display: flex; gap: 8px; margin-top: 8px; }
+    .mini-btn {
+      flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #ffd700;
+      background: #164e3f; color: #ffd700; font-weight: 700; font-size: 13px; cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>AI Video Maker Pro</h1>
-    <p class="sub">अंग्रेजी में सीन लिखें और असली AI वीडियो बनाएं</p>
 
-    <label for="promptInput">वीडियो प्रॉम्प्ट (English Prompt):</label>
-    <textarea id="promptInput" placeholder="उदाहरण: A cinematic golden chariot flying through glowing clouds in space, 4k realistic"></textarea>
+  <div class="top-bar">
+    <div class="stat-pill">⭐ लेवल <span id="lvlVal">1</span></div>
+    <div class="stat-pill">⚡ <span id="energyVal">100</span></div>
+    <div class="stat-pill">🪙 <span id="coinVal">500</span></div>
+    <button class="unlimited-btn" onclick="activateUnlimited()">♾️ अनलिमिटेड करें</button>
+  </div>
 
-    <button id="generateBtn" onclick="generateVideo()">वीडियो बनाएं (Generate Video)</button>
+  <div id="msgBar" class="log-bar">🌿 घास, पेड़ या संदूक पर टैप करके साफ़ करें और खजाना जीतें!</div>
 
-    <div id="statusBox" class="status"></div>
+  <div class="panel">
+    <h2><span>🗺️ आपकी घाटी का नक्शा (टैप करके खेलें)</span> <span style="font-size:12px; color:#a8e6cf;" id="xpText">XP: 0/100</span></h2>
+    <div class="grid" id="mapGrid"></div>
+    <div class="action-row">
+      <button class="mini-btn" onclick="spawnNewExplore()">🔄 नए जंगल और संदूक लाएं</button>
+      <button class="mini-btn" onclick="collectAllReady()">🌾 तैयार फसलें काटें (+कॉइन)</button>
+    </div>
+  </div>
 
-    <div id="resultBox" class="result-box">
-      <video id="outputVideo" controls playsinline loop></video>
-      <a id="downloadLink" class="download-btn" href="#" download="ai-video.mp4" target="_blank">वीडियो डाउनलोड करें (Download MP4)</a>
+  <div class="panel">
+    <h2>🏗️ खाली ज़मीन पर निर्माण या खेती चुनें (पहले चुनें, फिर खाली प्लॉट पर टैप करें)</h2>
+    <div class="shop-row">
+      <div class="shop-btn active" id="tool-wheat" onclick="selectTool('wheat')">🌽 सुनहरी फसल<br><span style="color:#ffd700;">50 🪙 → +200 🪙</span></div>
+      <div class="shop-btn" id="tool-house" onclick="selectTool('house')">🏡 शाही घर<br><span style="color:#ffd700;">300 🪙 (+50 XP)</span></div>
+      <div class="shop-btn" id="tool-palace" onclick="selectTool('palace')">🏰 स्वर्ण महल<br><span style="color:#ffd700;">1000 🪙 (+200 XP)</span></div>
     </div>
   </div>
 
   <script>
-    const WORKER_URL = "https://shrill-surf-c111.sonug916890.workers.dev";
+    const defaultState = {
+      level: 1,
+      xp: 0,
+      energy: 150,
+      coins: 1000,
+      selectedTool: "wheat",
+      tiles: []
+    };
 
-    async function generateVideo() {
-      const prompt = document.getElementById("promptInput").value.trim();
-      const btn = document.getElementById("generateBtn");
-      const statusBox = document.getElementById("statusBox");
-      const resultBox = document.getElementById("resultBox");
-      const outputVideo = document.getElementById("outputVideo");
-      const downloadLink = document.getElementById("downloadLink");
+    const obstacleTypes = [
+      { type: "grass", emoji: "🌿", name: "घास", cost: 5, rewardCoins: 25, xp: 10 },
+      { type: "bush", emoji: "🌺", name: "फूल झाड़ी", cost: 8, rewardCoins: 40, xp: 15 },
+      { type: "tree", emoji: "🌳", name: "विशाल पेड़", cost: 15, rewardCoins: 80, xp: 25 },
+      { type: "rock", emoji: "🪨", name: "चट्टान", cost: 20, rewardCoins: 110, xp: 30 },
+      { type: "chest", emoji: "🎁", name: "खजाना संदूक", cost: 10, rewardCoins: 500, xp: 50 }
+    ];
 
-      if (!prompt) {
-        statusBox.className = "status error";
-        statusBox.innerText = "कृपया पहले बॉक्स में वीडियो के लिए प्रॉम्प्ट लिखें।";
-        return;
-      }
+    let state = JSON.parse(localStorage.getItem("sv_adventure_save")) || null;
+    if (!state || !state.tiles || state.tiles.length !== 20) {
+      state = JSON.parse(JSON.stringify(defaultState));
+      generateTiles(true);
+    }
 
-      btn.disabled = true;
-      resultBox.style.display = "none";
-      statusBox.className = "status loading";
-      statusBox.innerText = "AI वीडियो तैयार हो रहा है... कृपया 30 से 60 सेकंड प्रतीक्षा करें।";
+    function saveState() {
+      localStorage.setItem("sv_adventure_save", JSON.stringify(state));
+    }
 
-      try {
-        const response = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt })
-        });
+    function notify(text) {
+      document.getElementById("msgBar").innerText = text;
+    }
 
-        const data = await response.json();
-        const videoUrl = (data.video && data.video.url) || (data.videos && data.videos[0] && data.videos[0].url);
-
-        if (videoUrl) {
-          statusBox.style.display = "none";
-          outputVideo.src = videoUrl;
-          downloadLink.href = videoUrl;
-          resultBox.style.display = "block";
-        } else {
-          const errMsg = data.detail || data.error || JSON.stringify(data);
-          statusBox.className = "status error";
-          statusBox.innerText = "सर्वर संदेश: " + errMsg;
+    function generateTiles(fullReset) {
+      for (let i = 0; i < 20; i++) {
+        if (fullReset || state.tiles[i].state === "empty") {
+          const rand = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+          state.tiles[i] = { ...rand, state: "obstacle" };
         }
-      } catch (err) {
-        statusBox.className = "status error";
-        statusBox.innerText = "कनेक्शन त्रुटि: " + err.message;
-      } finally {
-        btn.disabled = false;
+      }
+      saveState();
+      render();
+    }
+
+    function spawnNewExplore() {
+      let count = 0;
+      for (let i = 0; i < 20; i++) {
+        if (state.tiles[i].state === "empty") {
+          const rand = obstacleTypes[Math.floor(Math.random() * obstacleTypes.length)];
+          state.tiles[i] = { ...rand, state: "obstacle" };
+          count++;
+        }
+      }
+      if (count === 0) {
+        notify("✨ सभी प्लॉट पर पहले से चीज़ें मौजूद हैं! पहले उन्हें साफ़ करें।");
+      } else {
+        notify(`🌲 ${count} खाली जगहों पर नए पेड़, चट्टानें और खजाने आ गए हैं!`);
+      }
+      saveState();
+      render();
+    }
+
+    function activateUnlimited() {
+      state.energy = 999999;
+      state.coins = 9999999;
+      notify("♾️ बधाई हो! आपकी एनर्जी (9,99,999) और कॉइन (99,99,999) अनलिमिटेड हो गए हैं!");
+      saveState();
+      render();
+    }
+
+    function selectTool(tool) {
+      state.selectedTool = tool;
+      document.querySelectorAll(".shop-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tool-" + tool).classList.add("active");
+      const names = { wheat: "सुनहरी फसल", house: "शाही घर", palace: "स्वर्ण महल" };
+      notify(`🛠️ चुना गया: ${names[tool]} — अब किसी भी खाली प्लॉट (🟩) पर टैप करें!`);
+    }
+
+    function addXP(amount) {
+      state.xp += amount;
+      const needed = state.level * 100;
+      if (state.xp >= needed) {
+        state.xp -= needed;
+        state.level++;
+        state.energy += 100;
+        state.coins += 500;
+        notify(`🎉 शानदार! आप लेवल ${state.level} पर पहुँच गए! (+100 ⚡ और +500 🪙 बोनस)`);
       }
     }
+
+    function handleTileClick(idx) {
+      const tile = state.tiles[idx];
+
+      if (tile.state === "obstacle") {
+        if (state.energy < tile.cost) {
+          notify("⚠️ एनर्जी कम है! ऊपर '♾️ अनलिमिटेड करें' बटन दबाएं।");
+          return;
+        }
+        state.energy -= tile.cost;
+        state.coins += tile.rewardCoins;
+        addXP(tile.xp);
+        notify(`✅ ${tile.name} साफ़ किया! +${tile.rewardCoins} 🪙 कॉइन और +${tile.xp} XP मिले!`);
+        state.tiles[idx] = { state: "empty", emoji: "🟩", name: "खाली प्लॉट" };
+      } else if (tile.state === "empty") {
+        if (state.selectedTool === "wheat") {
+          if (state.coins < 50) { notify("⚠️ कॉइन कम हैं! ऊपर अनलिमिटेड बटन दबाएं।"); return; }
+          state.coins -= 50;
+          state.tiles[idx] = { state: "crop_ready", emoji: "🌾", name: "पकी फसल" };
+          addXP(15);
+          notify("🌾 सुनहरी फसल तैयार हो गई! इस पर दोबारा टैप करके +200 🪙 कमाएँ!");
+        } else if (state.selectedTool === "house") {
+          if (state.coins < 300) { notify("⚠️ 300 कॉइन चाहिए!"); return; }
+          state.coins -= 300;
+          state.tiles[idx] = { state: "building", emoji: "🏡", name: "शाही घर" };
+          addXP(50);
+          notify("🏡 शानदार शाही घर बन गया! (+50 XP)");
+        } else if (state.selectedTool === "palace") {
+          if (state.coins < 1000) { notify("⚠️ 1000 कॉइन चाहिए!"); return; }
+          state.coins -= 1000;
+          state.tiles[idx] = { state: "building", emoji: "🏰", name: "स्वर्ण महल" };
+          addXP(200);
+          notify("🏰 भव्य स्वर्ण महल तैयार हो गया! (+200 XP)");
+        }
+      } else if (tile.state === "crop_ready") {
+        state.coins += 200;
+        addXP(20);
+        state.tiles[idx] = { state: "empty", emoji: "🟩", name: "खाली प्लॉट" };
+        notify("💰 फसल बेचकर +200 🪙 कॉइन कमाए!");
+      } else if (tile.state === "building") {
+        state.coins += 100;
+        notify(`✨ ${tile.name} से +100 🪙 किराया कलेक्ट किया!`);
+      }
+
+      saveState();
+      render();
+    }
+
+    function collectAllReady() {
+      let harvested = 0;
+      for (let i = 0; i < 20; i++) {
+        if (state.tiles[i].state === "crop_ready") {
+          state.tiles[i] = { state: "empty", emoji: "🟩", name: "खाली प्लॉट" };
+          state.coins += 200;
+          harvested++;
+        }
+      }
+      if (harvested > 0) {
+        addXP(harvested * 20);
+        notify(`🌾 एक साथ ${harvested} फसलें काटीं और +${harvested * 200} 🪙 कॉइन कमाए!`);
+      } else {
+        notify("ℹ️ अभी कोई पकी हुई फसल नहीं है। पहले खाली प्लॉट पर फसल लगाएं।");
+      }
+      saveState();
+      render();
+    }
+
+    function render() {
+      document.getElementById("lvlVal").innerText = state.level;
+      document.getElementById("energyVal").innerText = state.energy.toLocaleString("en-IN");
+      document.getElementById("coinVal").innerText = state.coins.toLocaleString("en-IN");
+      document.getElementById("xpText").innerText = `XP: ${state.xp}/${state.level * 100}`;
+
+      const grid = document.getElementById("mapGrid");
+      grid.innerHTML = "";
+      state.tiles.forEach((tile, idx) => {
+        const div = document.createElement("div");
+        div.className = "tile " + (tile.state === "empty" ? "cleared" : tile.state === "building" ? "built" : "");
+        div.onclick = () => handleTileClick(idx);
+        let costBadge = tile.state === "obstacle" ? `<div class="cost-tag">-${tile.cost} ⚡</div>` :
+                        tile.state === "crop_ready" ? `<div class="cost-tag">+200 🪙</div>` : "";
+        div.innerHTML = `<div class="emoji">${tile.emoji}</div><div class="tile-label">${tile.name}</div>${costBadge}`;
+        grid.appendChild(div);
+      });
+    }
+
+    render();
   </script>
 </body>
 </html>
